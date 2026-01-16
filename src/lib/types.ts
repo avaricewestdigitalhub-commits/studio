@@ -6,6 +6,7 @@ export type UserProfile = {
   phoneNumber?: string;
   profilePictureUrl?: string;
   userType: 'rider' | 'driver' | 'vendor';
+  isVerified?: boolean;
 };
 
 export type Ride = {
@@ -38,4 +39,12 @@ export type Vendor = {
   userId: string;
   storeName: string;
   storeDescription: string;
+};
+
+export type Message = {
+  id: string;
+  rideId: string;
+  senderId: string;
+  text: string;
+  timestamp: any; // Firestore Timestamp
 };
