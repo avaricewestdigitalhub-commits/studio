@@ -242,14 +242,15 @@ service cloud.firestore {
 
     /**
      * @description Manages rating records for a ride. Access is inherited from the parent ride document.
-     *              Only a participant can create a rating.
+     *              Only a participant can create a rating for a completed ride. Ratings are immutable.
      * @path /rides/{rideId}/ratings/{ratingId}
      */
     match /rides/{rideId}/ratings/{ratingId} {
       allow get, list: if isParticipantOfParentRide(rideId);
-      allow create: if isParticipantOfParentRide(rideId) && request.resource.data.rideId == rideId && request.resource.data.raterId == request.auth.uid;
-      allow update: if resource != null && isParticipantOfParentRide(rideId) && request.resource.data.rideId == resource.data.rideId && request.resource.data.raterId == resource.data.raterId;
-      allow delete: if resource != null && isParticipantOfParentRide(rideId);
+      allow create: if isParticipantOfParentRide(rideId) 
+                      && request.resource.data.raterId == request.auth.uid
+                      && getRideDoc(rideId).data.status == 'completed';
+      allow update, delete: if false;
     }
 
     /**
@@ -302,3 +303,5 @@ service cloud.firestore {
     }
   }
 }
+
+    

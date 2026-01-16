@@ -674,3 +674,5 @@
     "reasoning": "The Firestore structure is designed to provide a secure and scalable backend for the rideshare app. It leverages path-based ownership for user-specific data like profiles and vehicles, ensuring only the owner can modify them. Shared data, such as rides and their subcollections (messages, payments, ratings), is structured to allow access only for the participants of that specific ride. This model enhances security and simplifies rule implementation by keeping authorization logic tied directly to the data it protects."
   }
 }
+
+    

@@ -86,3 +86,15 @@ export type Property = {
   location: string;
   imageUrl: string;
 };
+
+export type Rating = {
+    id: string;
+    rideId: string;
+    raterId: string;
+    rateeId: string;
+    ratingValue: number;
+    reviewText?: string;
+    ratingDate: any; // Firestore Timestamp
+};
+
+    

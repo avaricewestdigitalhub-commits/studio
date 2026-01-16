@@ -1,9 +1,9 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import { useDoc, useFirestore, useMemoFirebase, useUser, updateDocumentNonBlocking } from '@/firebase';
-import { doc, serverTimestamp } from 'firebase/firestore';
-import type { Ride, UserProfile } from '@/lib/types';
+import { useDoc, useFirestore, useMemoFirebase, useUser, updateDocumentNonBlocking, useCollection } from '@/firebase';
+import { doc, serverTimestamp, collection, query, where } from 'firebase/firestore';
+import type { Ride, UserProfile, Rating } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MapPin, DollarSign, Clock, User as UserIcon, CheckCircle, PlayCircle } from 'lucide-react';
@@ -15,6 +15,7 @@ import { toast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { formatCurrency } from '@/lib/currency';
+import { RatingForm } from '@/components/rides/rating-form';
 
 function RideDetailSkeleton() {
   return (
@@ -58,13 +59,13 @@ export default function RideDetailPage() {
   const { user } = useUser();
 
   const rideRef = useMemoFirebase(
-    () => (rideId ? doc(firestore, 'rides', rideId) : null),
+    () => (firestore && rideId ? doc(firestore, 'rides', rideId) : null),
     [rideId, firestore]
   );
   const { data: ride, isLoading: isRideLoading } = useDoc<Ride>(rideRef);
   
   const currentUserProfileRef = useMemoFirebase(
-    () => (user ? doc(firestore, 'users', user.uid, 'userProfile', user.uid) : null),
+    () => (firestore && user ? doc(firestore, 'users', user.uid, 'userProfile', user.uid) : null),
     [user, firestore]
   );
   const { data: currentUserProfile, isLoading: isCurrentUserProfileLoading } = useDoc<UserProfile>(currentUserProfileRef);
@@ -72,16 +73,22 @@ export default function RideDetailPage() {
   const otherUserId = user?.uid === ride?.riderId ? ride?.driverId : ride?.riderId;
 
   const driverProfileRef = useMemoFirebase(
-    () => (ride?.driverId ? doc(firestore, 'users', ride.driverId, 'userProfile', ride.driverId) : null),
+    () => (firestore && ride?.driverId ? doc(firestore, 'users', ride.driverId, 'userProfile', ride.driverId) : null),
     [ride?.driverId, firestore]
   );
   const { data: driverProfile } = useDoc<UserProfile>(driverProfileRef);
   
   const otherUserProfileRef = useMemoFirebase(
-    () => (otherUserId ? doc(firestore, 'users', otherUserId, 'userProfile', otherUserId) : null),
+    () => (firestore && otherUserId ? doc(firestore, 'users', otherUserId, 'userProfile', otherUserId) : null),
     [otherUserId, firestore]
   );
   const { data: otherUserProfile, isLoading: isOtherUserProfileLoading } = useDoc<UserProfile>(otherUserProfileRef);
+
+  const ratingsQuery = useMemoFirebase(
+    () => (firestore && rideId ? collection(firestore, 'rides', rideId, 'ratings') : null),
+    [firestore, rideId]
+  );
+  const { data: ratings, isLoading: areRatingsLoading } = useCollection<Rating>(ratingsQuery);
 
   const isDriverView = user?.uid === ride?.driverId;
 
@@ -119,7 +126,7 @@ export default function RideDetailPage() {
      });
   };
 
-  const isLoading = isRideLoading || isCurrentUserProfileLoading || isOtherUserProfileLoading;
+  const isLoading = isRideLoading || isCurrentUserProfileLoading || isOtherUserProfileLoading || areRatingsLoading;
 
   if (isLoading) {
     return <RideDetailSkeleton />;
@@ -133,6 +140,9 @@ export default function RideDetailPage() {
   const otherParticipantFallback = otherParticipantName.charAt(0).toUpperCase();
   const canStartRide = isDriverView && ride.status === 'accepted';
   const canCompleteRide = isDriverView && ride.status === 'in progress';
+  
+  const hasUserRated = user && ratings?.some(r => r.raterId === user.uid);
+  const showRatingForm = ride.status === 'completed' && !hasUserRated && otherUserId;
 
 
   return (
@@ -218,6 +228,9 @@ export default function RideDetailPage() {
                         </CardContent>
                     </Card>
                 )}
+                 {showRatingForm && user && otherUserId &&(
+                    <RatingForm rideId={rideId} raterId={user.uid} rateeId={otherUserId} />
+                )}
             </div>
             <div className="md:col-span-2">
                 <Chat rideId={ride.id} />
@@ -226,3 +239,5 @@ export default function RideDetailPage() {
     </div>
   );
 }
+
+    
