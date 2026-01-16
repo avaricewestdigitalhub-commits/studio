@@ -11,6 +11,7 @@ import { Logo } from '@/components/shared/logo';
 import { SidebarNav } from '@/components/layout/sidebar-nav';
 import { UserNav } from '@/components/shared/user-nav';
 import { ThemeSwitcher } from '@/components/shared/theme-switcher';
+import { LocationEnforcer } from '@/components/shared/location-enforcer';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
@@ -36,6 +37,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main className="flex-1 overflow-auto p-4 sm:p-6">
           {children}
         </main>
+        <LocationEnforcer />
       </SidebarInset>
     </SidebarProvider>
   );

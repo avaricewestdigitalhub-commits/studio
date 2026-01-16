@@ -97,6 +97,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
               earnings: 0,
               isVerified: false,
               isSponsored: false,
+              currentLocation: '',
             };
             await setDoc(userDocRef, userProfile, { merge: true });
           }

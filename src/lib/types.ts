@@ -10,6 +10,7 @@ export type UserProfile = {
   isSponsored?: boolean;
   earnings?: number;
   theme?: string;
+  currentLocation?: string;
 };
 
 export type Ride = {
