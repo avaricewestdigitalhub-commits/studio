@@ -39,6 +39,10 @@
         "isVerified": {
           "type": "boolean",
           "description": "Indicates if a driver is verified by an admin. Defaults to false."
+        },
+        "earnings": {
+          "type": "number",
+          "description": "The total earnings for a driver. Acts as their wallet balance."
         }
       },
       "required": [
@@ -147,6 +151,11 @@
         "fare": {
           "type": "number",
           "description": "The fare amount for the ride."
+        },
+        "payoutStatus": {
+          "type": "string",
+          "description": "The payout status for the driver (e.g., pending, completed).",
+          "enum": ["pending", "completed"]
         }
       },
       "required": [

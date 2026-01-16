@@ -37,6 +37,8 @@ export default function SignupPage() {
         userType: 'rider', // default to rider
         phoneNumber: '',
         profilePictureUrl: '',
+        earnings: 0,
+        isVerified: false,
       };
       const userDocRef = doc(firestore, 'users', user.uid, 'userProfile', user.uid);
       setDocumentNonBlocking(userDocRef, userProfile, { merge: true });
@@ -144,3 +146,5 @@ export default function SignupPage() {
     </Card>
   );
 }
+
+    

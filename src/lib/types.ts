@@ -7,6 +7,7 @@ export type UserProfile = {
   profilePictureUrl?: string;
   userType: 'rider' | 'driver' | 'vendor';
   isVerified?: boolean;
+  earnings?: number;
 };
 
 export type Ride = {
@@ -21,6 +22,7 @@ export type Ride = {
   endTime?: string;
   status: 'requested' | 'accepted' | 'in progress' | 'completed' | 'cancelled';
   fare: number;
+  payoutStatus?: 'pending' | 'completed';
 };
 
 export type Product = {

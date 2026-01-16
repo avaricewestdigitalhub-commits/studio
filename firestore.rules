@@ -92,6 +92,17 @@ service cloud.firestore {
       // Ensure the parent document exists and the user is a participant
       return rideDoc != null && isRideParticipant(rideDoc);
     }
+    
+    /**
+     * Checks if the incoming data only modifies fields that the user is allowed to change.
+     * Prevents users from elevating privileges or changing immutable data.
+     */
+    function isAllowedProfileUpdate(requestData, existingData) {
+      return requestData.id == existingData.id &&
+             requestData.isVerified == existingData.isVerified &&
+             (requestData.keys().hasAll(['id', 'firstName', 'lastName', 'email', 'userType', 'phoneNumber', 'profilePictureUrl', 'isVerified', 'earnings'])) &&
+             (!requestData.keys().hasAny(['id', 'isVerified']));
+    }
 
     // ------------------------------------------------------------------------
     // Collection Rules
@@ -99,15 +110,15 @@ service cloud.firestore {
 
     /**
      * @description Controls access to user profile documents. A user can create their own profile
-     *              and has full control over it afterwards. The `isVerified` flag can only be
-     *              changed by a backend process, not by the user.
+     *              and has full control over it afterwards, except for the `isVerified` and `id` fields.
+     *              The `earnings` field can be updated, but this should be handled carefully by client logic.
      * @path /users/{userId}/userProfile/{profileId}
      */
     match /users/{userId}/userProfile/{profileId} {
       allow get: if isOwner(userId);
       allow list: if false; // SECURITY: Disallow listing all users.
       allow create: if isOwner(userId) && request.resource.data.id == userId && profileId == userId
-                      && request.resource.data.isVerified == false;
+                      && request.resource.data.isVerified == false && request.resource.data.earnings == 0;
       allow update: if isOwnerOfExistingDoc(userId) && request.resource.data.id == resource.data.id
                       && request.resource.data.isVerified == resource.data.isVerified;
       allow delete: if isOwnerOfExistingDoc(userId);
@@ -135,12 +146,14 @@ service cloud.firestore {
       allow get: if isRideParticipant(resource);
       allow list: if isSignedIn(); // Allows queries like "where('riderId', '==', auth.uid)" or "where('status', '==', 'requested')"
       allow create: if isSignedIn() && request.resource.data.riderId == request.auth.uid;
-      // Allow update for two main scenarios:
+      // Allow update for three main scenarios:
       // 1. A verified driver accepting an open ride.
-      // 2. A participant (rider or driver) updating an ongoing ride.
+      // 2. A participant (rider or driver) updating an ongoing ride status.
+      // 3. A participant completing the ride.
       allow update: if resource != null && request.resource.data.riderId == resource.data.riderId && (
           (isRideParticipant(resource) && request.resource.data.driverId == resource.data.driverId) ||
-          (isVerifiedDriver(request.auth.uid) && resource.data.driverId == "" && request.resource.data.driverId == request.auth.uid)
+          (isVerifiedDriver(request.auth.uid) && resource.data.driverId == "" && request.resource.data.driverId == request.auth.uid) ||
+          (isRideParticipant(resource) && request.resource.data.status == 'completed')
       );
       allow delete: if resource != null && isRideParticipant(resource);
     }

@@ -1,15 +1,19 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import { useDoc, useFirestore, useMemoFirebase, useUser } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { useDoc, useFirestore, useMemoFirebase, useUser, updateDocumentNonBlocking } from '@/firebase';
+import { doc, serverTimestamp } from 'firebase/firestore';
 import type { Ride, UserProfile } from '@/lib/types';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { MapPin, DollarSign, Clock, User as UserIcon, Car } from 'lucide-react';
+import { MapPin, DollarSign, Clock, User as UserIcon, CheckCircle } from 'lucide-react';
 import { Chat } from '@/components/rides/chat';
 import { format } from 'date-fns';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { toast } from '@/hooks/use-toast';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 function RideDetailSkeleton() {
   return (
@@ -60,11 +64,42 @@ export default function RideDetailPage() {
 
   const otherUserId = user?.uid === ride?.riderId ? ride?.driverId : ride?.riderId;
 
-  const userProfileRef = useMemoFirebase(
+  const driverProfileRef = useMemoFirebase(
+    () => (ride?.driverId ? doc(firestore, 'users', ride.driverId, 'userProfile', ride.driverId) : null),
+    [ride?.driverId, firestore]
+  );
+  const { data: driverProfile } = useDoc<UserProfile>(driverProfileRef);
+  
+  const otherUserProfileRef = useMemoFirebase(
     () => (otherUserId ? doc(firestore, 'users', otherUserId, 'userProfile', otherUserId) : null),
     [otherUserId, firestore]
   );
   const { data: otherUserProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
+
+  const handleCompleteRide = () => {
+     if (!rideRef || !ride || !driverProfileRef || !driverProfile) return;
+
+     // 1. Mark ride as completed
+     updateDocumentNonBlocking(rideRef, { 
+        status: 'completed',
+        endTime: new Date().toISOString(),
+        payoutStatus: 'completed' 
+    });
+
+     // 2. Calculate earnings (90% of fare)
+     const earnings = ride.fare * 0.90;
+     const currentEarnings = driverProfile.earnings || 0;
+
+     // 3. Update driver's earnings
+     updateDocumentNonBlocking(driverProfileRef, {
+        earnings: currentEarnings + earnings
+     });
+
+     toast({
+        title: 'Ride Completed!',
+        description: `Driver has been paid $${earnings.toFixed(2)}.`,
+     });
+  };
 
   if (isRideLoading || isProfileLoading) {
     return <RideDetailSkeleton />;
@@ -76,12 +111,27 @@ export default function RideDetailPage() {
   
   const otherParticipantName = otherUserProfile ? `${otherUserProfile.firstName} ${otherUserProfile.lastName}` : 'User';
   const otherParticipantFallback = otherParticipantName.charAt(0).toUpperCase();
+  const canCompleteRide = ride.status === 'accepted' || ride.status === 'in progress';
 
   return (
     <div className="space-y-6">
-       <header>
-        <h1 className="text-3xl font-bold font-headline">Ride Details</h1>
-        <p className="text-muted-foreground">Status and chat for your ride.</p>
+       <header className="flex justify-between items-start">
+        <div>
+            <h1 className="text-3xl font-bold font-headline">Ride Details</h1>
+            <p className="text-muted-foreground">Status and chat for your ride.</p>
+        </div>
+        <Badge
+            variant="outline"
+            className={cn(
+            'text-base mt-2',
+            ride.status === 'completed' && 'border-green-500 text-green-500',
+            ride.status === 'cancelled' && 'border-red-500 text-red-500',
+            (ride.status === 'in progress' || ride.status === 'accepted') && 'border-blue-500 text-blue-500',
+            ride.status === 'requested' && 'border-amber-500 text-amber-500'
+            )}
+        >
+            {ride.status}
+        </Badge>
       </header>
         <div className="grid gap-6 md:grid-cols-3">
             <div className="md:col-span-1 space-y-6">
@@ -103,6 +153,14 @@ export default function RideDetailPage() {
                             <span>${ride.fare.toFixed(2)}</span>
                         </div>
                     </CardContent>
+                    {canCompleteRide && (
+                        <CardFooter>
+                            <Button className="w-full" onClick={handleCompleteRide}>
+                                <CheckCircle className="mr-2 h-4 w-4" />
+                                Complete Ride
+                            </Button>
+                        </CardFooter>
+                    )}
                 </Card>
                  {otherUserProfile && (
                     <Card>
@@ -129,3 +187,5 @@ export default function RideDetailPage() {
     </div>
   );
 }
+
+    
