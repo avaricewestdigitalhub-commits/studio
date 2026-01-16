@@ -112,6 +112,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
               isSponsored: false,
               isAdmin: false,
               isDeactivated: false,
+              currency: 'KES', // Set KES as default
               currentLocation: 'Nyeri Town, Kenya',
             };
             await setDoc(userDocRef, userProfile, { merge: true });

@@ -46,7 +46,7 @@ export default function ProfilePage() {
       setName(`${userProfile.firstName} ${userProfile.lastName}`);
       setEmail(userProfile.email);
       setProfilePictureUrl(userProfile.profilePictureUrl || '');
-      setCurrency(userProfile.currency || 'USD');
+      setCurrency(userProfile.currency || 'KES');
     }
   }, [userProfile]);
 

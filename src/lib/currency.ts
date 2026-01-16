@@ -2,7 +2,7 @@ export const EXCHANGE_RATE_USD_TO_KES = 130;
 
 export function formatCurrency(
   amountInUsd: number,
-  currency: 'USD' | 'KES' = 'USD'
+  currency: 'USD' | 'KES' = 'KES'
 ) {
   if (currency === 'KES') {
     const amountInKes = amountInUsd * EXCHANGE_RATE_USD_TO_KES;
