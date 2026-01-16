@@ -8,6 +8,8 @@ import { VendorEarnings } from '@/components/vendor/vendor-earnings';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Loader2 } from 'lucide-react';
+import { AddProductForm } from '@/components/vendor/add-product-form';
+import { VendorProductList } from '@/components/vendor/vendor-product-list';
 
 export default function VendorPortalPage() {
   const { user, isUserLoading } = useUser();
@@ -60,21 +62,16 @@ export default function VendorPortalPage() {
         <p className="text-muted-foreground">Welcome back, {vendor.name}!</p>
       </header>
       
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <div className="lg:col-span-1">
+      <div className="grid gap-6 md:grid-cols-3">
+        <div className="md:col-span-1">
             <VendorEarnings vendor={vendor} isLoading={isLoading} />
         </div>
-        <div className="lg:col-span-2">
-            <Card>
-                <CardHeader>
-                    <CardTitle>Manage Products</CardTitle>
-                    <CardDescription>Add, edit, or remove products from your store.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-muted-foreground">Product management coming soon!</p>
-                </CardContent>
-            </Card>
+        <div className="md:col-span-2">
+            <AddProductForm vendor={vendor} />
         </div>
+      </div>
+      <div>
+        <VendorProductList vendorId={vendor.id} />
       </div>
     </div>
   );
