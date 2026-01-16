@@ -152,8 +152,6 @@
       "required": [
         "id",
         "riderId",
-        "driverId",
-        "vehicleId",
         "pickupLocation",
         "dropoffLocation",
         "requestTime",
@@ -518,3 +516,5 @@
     "reasoning": "The Firestore structure is designed to provide a secure, scalable, and easily maintainable backend for the HYBRID NY-DASH application.  It leverages path-based ownership and denormalization to ensure authorization independence, enabling robust security rules and atomic operations. Each collection is designed with a homogeneous security posture to streamline rule creation and maintenance. The structure supports listing operations without compromising security by avoiding filtering in rules.\n\n- **/users/{userId}/userProfile:**  This path stores user profile information.  It supports individual user read/write access. This uses path-based ownership.\n- **/users/{userId}/vehicles/{vehicleId}:** This structure represents the `1:N` relationship between `User` and `Vehicle`.  It allows drivers to manage their vehicle information. Path-based ownership ensures only the driver can access these documents.\n- **/rides/{rideId}:**  This collection stores ride information. Authorization is based on `riderId` and `driverId`, supporting scenarios where both the rider and driver need access to ride details. This collection does NOT contain user-owned data but is globally accessible. The `riderId` and `driverId` are used in rules for authorization.\n- **/rides/{rideId}/messages/{messageId}:** This subcollection stores chat messages for a specific ride. Access is restricted to the participants of the parent ride, ensuring private communication.\n- **/rides/{rideId}/payments/{paymentId}:** Represents payment information for a given ride. It assumes that only authorized users (either the driver or the rider involved in the ride) can access the payment details associated with that ride.  Similar to Rides, authorization relies on `riderId` and `driverId` existing in the parent `ride` document.\n- **/rides/{rideId}/ratings/{ratingId}:** Represents ratings for a specific ride. Authorization is based on the parent ride's `riderId` and `driverId`, ensuring only participants can view/create ratings for that ride.\n- **/vendors/{vendorId}:** Stores public information about a vendor's store. Allows vendors to manage their own profile.\n- **/products/{productId}:** Stores all products from all vendors. Products contain a `vendorId` for linking back to the vendor. This flat structure allows for easy querying of all products in the marketplace."
   }
 }
+
+    

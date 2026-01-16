@@ -13,6 +13,9 @@ import { Input } from '@/components/ui/input';
 import { suggestRideOptions, SuggestRideOptionsOutput } from '@/ai/flows/suggest-ride-options';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Separator } from '../ui/separator';
+import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import { toast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
   pickup: z.string().min(1, 'Pickup location is required.'),
@@ -39,6 +42,8 @@ export function RideBooking() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<SuggestRideOptionsOutput | null>(null);
+  const { user } = useUser();
+  const firestore = useFirestore();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -74,6 +79,39 @@ export function RideBooking() {
         ...rideDetails[key]
     };
   }
+
+  const handleBookRide = (option: RideOption) => {
+    if (!user || !firestore) {
+      toast({ variant: 'destructive', title: 'Please log in to book a ride.' });
+      return;
+    }
+
+    const pickup = form.getValues('pickup');
+    const destination = form.getValues('destination');
+
+    const fareString = option.price.split('-')[0].replace('$', '');
+    const fare = parseFloat(fareString);
+
+    const newRide = {
+      riderId: user.uid,
+      pickupLocation: pickup,
+      dropoffLocation: destination,
+      requestTime: new Date().toISOString(),
+      status: 'requested' as const,
+      fare: isNaN(fare) ? 20 : fare, // default fare
+      driverId: '',
+      vehicleId: '',
+    };
+
+    const ridesCollection = collection(firestore, 'rides');
+    addDocumentNonBlocking(ridesCollection, newRide);
+
+    toast({
+      title: 'Ride Requested!',
+      description: 'A driver will be with you shortly. You can see your ride in the "My Rides" page.',
+    });
+    setResult(null); // Clear results after booking
+  };
 
   return (
     <Card className="w-full max-w-md shadow-2xl bg-card/90 backdrop-blur-sm">
@@ -134,7 +172,7 @@ export function RideBooking() {
             {result.rideOptions.map((option) => {
                 const details = getRideOptionDetails(option);
                 return (
-                    <button key={details.name} className="w-full text-left">
+                    <button key={details.name} className="w-full text-left" onClick={() => handleBookRide(details)}>
                         <Card className="hover:border-primary hover:bg-secondary transition-colors">
                             <CardContent className="p-4 flex items-center gap-4">
                                 <details.icon className="h-8 w-8 text-primary" />
@@ -161,3 +199,5 @@ export function RideBooking() {
     </Card>
   );
 }
+
+    

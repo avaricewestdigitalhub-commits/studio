@@ -133,12 +133,15 @@ service cloud.firestore {
      */
     match /rides/{rideId} {
       allow get: if isRideParticipant(resource);
-      allow list: if isSignedIn(); // Allows queries like "where('riderId', '==', auth.uid)"
+      allow list: if isSignedIn(); // Allows queries like "where('riderId', '==', auth.uid)" or "where('status', '==', 'requested')"
       allow create: if isSignedIn() && request.resource.data.riderId == request.auth.uid;
-      // Allow update if user is a participant, and if they are accepting as a driver, they must be verified.
-      allow update: if resource != null && isRideParticipant(resource)
-                    && request.resource.data.riderId == resource.data.riderId
-                    && (request.resource.data.driverId == resource.data.driverId || isVerifiedDriver(request.auth.uid));
+      // Allow update for two main scenarios:
+      // 1. A verified driver accepting an open ride.
+      // 2. A participant (rider or driver) updating an ongoing ride.
+      allow update: if resource != null && request.resource.data.riderId == resource.data.riderId && (
+          (isRideParticipant(resource) && request.resource.data.driverId == resource.data.driverId) ||
+          (isVerifiedDriver(request.auth.uid) && resource.data.driverId == "" && request.resource.data.driverId == request.auth.uid)
+      );
       allow delete: if resource != null && isRideParticipant(resource);
     }
     
@@ -202,3 +205,5 @@ service cloud.firestore {
     }
   }
 }
+
+    

@@ -12,8 +12,8 @@ export type UserProfile = {
 export type Ride = {
   id: string;
   riderId: string;
-  driverId: string;
-  vehicleId: string;
+  driverId?: string;
+  vehicleId?: string;
   pickupLocation: string;
   dropoffLocation: string;
   requestTime: string; // ISO 8601 format
@@ -48,3 +48,5 @@ export type Message = {
   text: string;
   timestamp: any; // Firestore Timestamp
 };
+
+    
