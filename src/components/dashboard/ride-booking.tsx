@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { MapPin, ArrowRight, Clock, DollarSign, Loader2, Car, Users, Zap, LocateFixed } from 'lucide-react';
+import { MapPin, ArrowRight, Clock, DollarSign, Loader2, Car, Users, Zap } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -48,7 +48,7 @@ export function RideBooking() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      pickup: '123 Main St, New York, NY',
+      pickup: 'Nyeri Town, Kenya',
       destination: '',
     },
   });
@@ -113,34 +113,6 @@ export function RideBooking() {
     setResult(null); // Clear results after booking
   };
 
-  const handleUseLocation = () => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const { latitude, longitude } = position.coords;
-          form.setValue('pickup', `Current Location (${latitude.toFixed(4)}, ${longitude.toFixed(4)})`);
-          toast({
-            title: 'Location Found',
-            description: 'Pickup location set to your current position.',
-          });
-        },
-        () => {
-          toast({
-            variant: 'destructive',
-            title: 'Location Error',
-            description: 'Could not get your location. Please enter it manually or check your browser permissions.',
-          });
-        }
-      );
-    } else {
-      toast({
-        variant: 'destructive',
-        title: 'Location Not Supported',
-        description: 'Geolocation is not supported by your browser.',
-      });
-    }
-  };
-
   return (
     <Card className="w-full">
       <CardHeader>
@@ -157,17 +129,7 @@ export function RideBooking() {
                   <FormLabel className="flex items-center gap-2"><MapPin className="text-muted-foreground" /> Pickup</FormLabel>
                   <FormControl>
                     <div className="relative">
-                      <Input placeholder="Enter pickup location" {...field} />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8"
-                        onClick={handleUseLocation}
-                        aria-label="Use current location"
-                      >
-                        <LocateFixed className="h-4 w-4" />
-                      </Button>
+                      <Input placeholder="Enter pickup location" {...field} disabled />
                     </div>
                   </FormControl>
                   <FormMessage />
