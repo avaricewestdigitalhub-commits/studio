@@ -66,7 +66,7 @@ export function UserManagement() {
               <TableHead>Email</TableHead>
               <TableHead>User Type</TableHead>
               <TableHead>Verified Driver</TableHead>
-              <TableHead>Sponsored Agent</TableHead>
+              <TableHead>Sponsored</TableHead>
               <TableHead className="text-center">Status</TableHead>
             </TableRow>
           </TableHeader>
@@ -100,7 +100,7 @@ export function UserManagement() {
                   )}
                 </TableCell>
                 <TableCell>
-                  {user.userType === 'agent' && (
+                  {(user.userType === 'agent' || user.userType === 'driver') && (
                     <div className="flex items-center space-x-2">
                         <Switch
                             id={`sponsor-${user.id}`}

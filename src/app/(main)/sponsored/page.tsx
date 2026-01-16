@@ -44,7 +44,7 @@ export default function SponsoredPage() {
           <Star className="text-amber-500" />
           Sponsored Portals
         </h1>
-        <p className="text-muted-foreground">Featured drivers and vendors. Support them directly!</p>
+        <p className="text-muted-foreground">Featured drivers and agents. Support them directly!</p>
       </header>
 
       {isLoading && <SponsoredUserSkeleton />}
