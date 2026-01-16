@@ -1,3 +1,4 @@
+
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -80,11 +81,11 @@ export function SidebarNav() {
                 <SidebarMenuButton
                   asChild
                   isActive={pathname === '/become-driver'}
-                  tooltip="Become a Driver"
+                  tooltip="Sign up as a Driver"
                 >
                   <Link href="/become-driver">
                     <Car />
-                    <span>Become a Driver</span>
+                    <span>Sign up as a Driver</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -137,3 +138,4 @@ export function SidebarNav() {
     </div>
   );
 }
+    
