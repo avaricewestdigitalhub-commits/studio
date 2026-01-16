@@ -1,0 +1,159 @@
+rules_version = '2';
+
+/**
+ * Core Philosophy: This ruleset enforces a hybrid security model. User-specific data
+ * (profiles, vehicles) is protected by a strict user-ownership model, ensuring a user can only
+ * access their own information. Shared data (rides and their subcollections like payments
+ * and ratings) uses a collaborative access model, where access is granted only to the specific
+ * participants (rider and driver) of that ride.
+ *
+ * Data Structure: User data is logically nested under a top-level `/users` collection,
+ * organized by user ID (`/users/{userId}`). This creates a clear boundary for private data.
+ * Shared ride data exists in a separate top-level `/rides` collection, with associated
+ * payments and ratings nested in subcollections.
+ *
+ * Key Security Decisions:
+ * - User Listing Disabled: It is not possible for any client to list all users in the system.
+ * - Ride Listing Disabled: It is not possible for any client to list all rides. Access is
+ *   granted only on a per-document basis to authorized participants.
+ * - Denormalization for Authorization: To ensure fast and secure access control, authorization
+ *   data (e.g., `riderId`, `driverId`) is denormalized and stored directly on the `rides`
+ *   documents. Rules for subcollections (`payments`, `ratings`) reference the parent ride
+ *   document to determine access, avoiding complex and insecure cross-collection queries.
+ * - Default Deny: Any access not explicitly granted by these rules is denied.
+ */
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the authenticated user's UID matches the provided userId.
+     * This is the core of the ownership model.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks if a document exists and if the user is its owner.
+     * Used for safe update and delete operations.
+     */
+    function isOwnerOfExistingDoc(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * Retrieves the parent ride document.
+     */
+    function getRideDoc(rideId) {
+      return get(/databases/$(database)/documents/rides/$(rideId));
+    }
+
+    /**
+     * Checks if the authenticated user is either the rider or the driver on a given ride document.
+     * This is the core of the shared access model for rides.
+     */
+    function isRideParticipant(rideDoc) {
+      return isSignedIn() && (request.auth.uid == rideDoc.data.riderId || request.auth.uid == rideDoc.data.driverId);
+    }
+    
+    /**
+     * Checks if the authenticated user is a participant of the ride associated with a subcollection document.
+     * Performs a 'get' call to the parent ride document to verify access.
+     */
+    function isParticipantOfParentRide(rideId) {
+    	let rideDoc = getRideDoc(rideId);
+      // Ensure the parent document exists and the user is a participant
+      return rideDoc != null && isRideParticipant(rideDoc);
+    }
+
+    // ------------------------------------------------------------------------
+    // Collection Rules
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Controls access to user profile documents. A user can create their own profile
+     *              and has full control over it afterwards.
+     * @path /users/{userId}
+     * @allow (create) An authenticated user creating their own profile document, where the document ID matches their UID.
+     * @deny (get) An authenticated user trying to read another user's profile.
+     * @principle Enforces strict user ownership and self-creation of root user documents.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false; // SECURITY: Disallow listing all users.
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isOwnerOfExistingDoc(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isOwnerOfExistingDoc(userId);
+    }
+
+    /**
+     * @description Manages vehicles for drivers. Only the owning user (driver) can manage their list of vehicles.
+     * @path /users/{userId}/vehicles/{vehicleId}
+     * @allow (create) An authenticated user (auth.uid == userId) adding a new vehicle to their own subcollection.
+     * @deny (list) User 'A' trying to list vehicles belonging to User 'B'.
+     * @principle Restricts access to a user's own data tree using path-based ownership.
+     */
+    match /users/{userId}/vehicles/{vehicleId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.driverId == userId;
+      allow update: if isOwnerOfExistingDoc(userId) && request.resource.data.driverId == resource.data.driverId;
+      allow delete: if isOwnerOfExistingDoc(userId);
+    }
+
+    /**
+     * @description Controls access to top-level ride documents. Access is shared between the
+     *              rider and the driver associated with the ride.
+     * @path /rides/{rideId}
+     * @allow (get) The user whose UID is in the `riderId` or `driverId` field reading the ride document.
+     * @deny (get) Any user not listed as a participant trying to read the ride details.
+     * @principle Implements a shared access model based on denormalized participant IDs on the document.
+     */
+    match /rides/{rideId} {
+      allow get: if isRideParticipant(resource);
+      allow list: if false; // SECURITY: Disallow listing all rides in the system.
+      allow create: if isSignedIn() && request.resource.data.riderId == request.auth.uid;
+      allow update: if resource != null && isRideParticipant(resource) && request.resource.data.riderId == resource.data.riderId;
+      allow delete: if resource != null && isRideParticipant(resource);
+    }
+
+    /**
+     * @description Manages payment records for a ride. Access is inherited from the parent ride document.
+     * @path /rides/{rideId}/payments/{paymentId}
+     * @allow (list) The rider or driver of the parent ride listing all payments for that ride.
+     * @deny (create) A user trying to create a payment for a ride they did not participate in.
+     * @principle Secures a subcollection by checking for membership in the parent document.
+     */
+    match /rides/{rideId}/payments/{paymentId} {
+      allow get, list: if isParticipantOfParentRide(rideId);
+      allow create: if isParticipantOfParentRide(rideId) && request.resource.data.rideId == rideId;
+      allow update: if resource != null && isParticipantOfParentRide(rideId) && request.resource.data.rideId == resource.data.rideId;
+      allow delete: if resource != null && isParticipantOfParentRide(rideId);
+    }
+
+    /**
+     * @description Manages rating records for a ride. Access is inherited from the parent ride document.
+     *              Only a participant can create a rating.
+     * @path /rides/{rideId}/ratings/{ratingId}
+     * @allow (create) The rider or driver of the ride creating a rating, where `raterId` matches their UID.
+     * @deny (create) A ride participant creating a rating where the `raterId` is for another user.
+     * @principle Secures a subcollection via the parent document and validates creator identity on write.
+     */
+    match /rides/{rideId}/ratings/{ratingId} {
+      allow get, list: if isParticipantOfParentRide(rideId);
+      allow create: if isParticipantOfParentRide(rideId) && request.resource.data.rideId == rideId && request.resource.data.raterId == request.auth.uid;
+      allow update: if resource != null && isParticipantOfParentRide(rideId) && request.resource.data.rideId == resource.data.rideId && request.resource.data.raterId == resource.data.raterId;
+      allow delete: if resource != null && isParticipantOfParentRide(rideId);
+    }
+  }
+}

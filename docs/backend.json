@@ -1,0 +1,350 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user profile in the system, storing common information for both riders and drivers.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The user's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The user's last name."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "The user's phone number."
+        },
+        "profilePictureUrl": {
+          "type": "string",
+          "description": "URL of the user's profile picture.",
+          "format": "uri"
+        },
+        "userType": {
+          "type": "string",
+          "description": "Indicates if the user is a rider or a driver. Values can be 'rider' or 'driver'."
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "phoneNumber",
+        "userType"
+      ]
+    },
+    "Vehicle": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Vehicle",
+      "type": "object",
+      "description": "Represents a vehicle owned and operated by a driver.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Vehicle entity."
+        },
+        "driverId": {
+          "type": "string",
+          "description": "Reference to the UserProfile (as Driver). (Relationship: UserProfile 1:N Vehicle)"
+        },
+        "make": {
+          "type": "string",
+          "description": "The vehicle's make (e.g., Toyota)."
+        },
+        "model": {
+          "type": "string",
+          "description": "The vehicle's model (e.g., Camry)."
+        },
+        "year": {
+          "type": "number",
+          "description": "The vehicle's manufacturing year."
+        },
+        "licensePlate": {
+          "type": "string",
+          "description": "The vehicle's license plate number."
+        },
+        "vehicleType": {
+          "type": "string",
+          "description": "The type of vehicle (e.g., sedan, SUV)."
+        }
+      },
+      "required": [
+        "id",
+        "driverId",
+        "make",
+        "model",
+        "year",
+        "licensePlate",
+        "vehicleType"
+      ]
+    },
+    "Ride": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Ride",
+      "type": "object",
+      "description": "Represents a ride requested by a rider and fulfilled by a driver.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Ride entity."
+        },
+        "riderId": {
+          "type": "string",
+          "description": "Reference to the UserProfile (as Rider). (Relationship: UserProfile 1:N Ride)"
+        },
+        "driverId": {
+          "type": "string",
+          "description": "Reference to the UserProfile (as Driver). (Relationship: UserProfile 1:N Ride)"
+        },
+        "vehicleId": {
+          "type": "string",
+          "description": "Reference to the Vehicle. (Relationship: Vehicle 1:N Ride)"
+        },
+        "pickupLocation": {
+          "type": "string",
+          "description": "The pickup location's coordinates or address."
+        },
+        "dropoffLocation": {
+          "type": "string",
+          "description": "The drop-off location's coordinates or address."
+        },
+        "requestTime": {
+          "type": "string",
+          "description": "The date and time when the ride was requested.",
+          "format": "date-time"
+        },
+        "startTime": {
+          "type": "string",
+          "description": "The date and time when the ride started.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "The date and time when the ride ended.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the ride (e.g., requested, accepted, in progress, completed, cancelled)."
+        },
+        "fare": {
+          "type": "number",
+          "description": "The fare amount for the ride."
+        }
+      },
+      "required": [
+        "id",
+        "riderId",
+        "driverId",
+        "vehicleId",
+        "pickupLocation",
+        "dropoffLocation",
+        "requestTime",
+        "status",
+        "fare"
+      ]
+    },
+    "Payment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Payment",
+      "type": "object",
+      "description": "Represents a payment transaction for a ride.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Payment entity."
+        },
+        "rideId": {
+          "type": "string",
+          "description": "Reference to the Ride. (Relationship: Ride 1:N Payment)"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "The method of payment used (e.g., credit card, in-app balance)."
+        },
+        "amount": {
+          "type": "number",
+          "description": "The amount paid."
+        },
+        "transactionDate": {
+          "type": "string",
+          "description": "The date and time of the payment transaction.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the payment (e.g., pending, completed, failed)."
+        }
+      },
+      "required": [
+        "id",
+        "rideId",
+        "paymentMethod",
+        "amount",
+        "transactionDate",
+        "status"
+      ]
+    },
+    "Rating": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Rating",
+      "type": "object",
+      "description": "Represents a rating and review given by a user (either rider or driver) for a ride.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Rating entity."
+        },
+        "rideId": {
+          "type": "string",
+          "description": "Reference to the Ride. (Relationship: Ride 1:N Rating)"
+        },
+        "raterId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who gave the rating. (Relationship: UserProfile 1:N Rating)"
+        },
+        "rateeId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who received the rating. (Relationship: UserProfile 1:N Rating)"
+        },
+        "ratingValue": {
+          "type": "number",
+          "description": "The rating value (e.g., 1 to 5 stars)."
+        },
+        "reviewText": {
+          "type": "string",
+          "description": "Optional text review associated with the rating."
+        },
+        "ratingDate": {
+          "type": "string",
+          "description": "The date and time when the rating was given.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "rideId",
+        "raterId",
+        "rateeId",
+        "ratingValue",
+        "ratingDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}/userProfile",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profile information. Allows individual user read/write access.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/vehicles/{vehicleId}",
+        "definition": {
+          "entityName": "Vehicle",
+          "schema": {
+            "$ref": "#/backend/entities/Vehicle"
+          },
+          "description": "Stores vehicle information for a driver. Path-based ownership ensures only the driver can access these documents.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user (driver)."
+            },
+            {
+              "name": "vehicleId",
+              "description": "The unique identifier of the vehicle."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/rides/{rideId}",
+        "definition": {
+          "entityName": "Ride",
+          "schema": {
+            "$ref": "#/backend/entities/Ride"
+          },
+          "description": "Stores ride information. Authorization is based on `riderId` and `driverId` fields.",
+          "params": [
+            {
+              "name": "rideId",
+              "description": "The unique identifier of the ride."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/rides/{rideId}/payments/{paymentId}",
+        "definition": {
+          "entityName": "Payment",
+          "schema": {
+            "$ref": "#/backend/entities/Payment"
+          },
+          "description": "Stores payment information for a ride.  Authorization relies on `riderId` and `driverId` in the parent `ride` document.",
+          "params": [
+            {
+              "name": "rideId",
+              "description": "The unique identifier of the ride."
+            },
+            {
+              "name": "paymentId",
+              "description": "The unique identifier of the payment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/rides/{rideId}/ratings/{ratingId}",
+        "definition": {
+          "entityName": "Rating",
+          "schema": {
+            "$ref": "#/backend/entities/Rating"
+          },
+          "description": "Stores ratings for a ride. Authorization is based on `riderId` and `driverId` in the parent `ride` document.",
+          "params": [
+            {
+              "name": "rideId",
+              "description": "The unique identifier of the ride."
+            },
+            {
+              "name": "ratingId",
+              "description": "The unique identifier of the rating."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to provide a secure, scalable, and easily maintainable backend for the HYBRID NY-DASH application.  It leverages path-based ownership and denormalization to ensure authorization independence, enabling robust security rules and atomic operations. Each collection is designed with a homogeneous security posture to streamline rule creation and maintenance. The structure supports listing operations without compromising security by avoiding filtering in rules.\n\n- **/users/{userId}/userProfile:**  This path stores user profile information.  It supports individual user read/write access. This uses path-based ownership.\n- **/users/{userId}/vehicles/{vehicleId}:** This structure represents the `1:N` relationship between `User` and `Vehicle`.  It allows drivers to manage their vehicle information. Path-based ownership ensures only the driver can access these documents.\n- **/rides/{rideId}:**  This collection stores ride information. Authorization is based on `riderId` and `driverId`, supporting scenarios where both the rider and driver need access to ride details. This collection does NOT contain user-owned data but is globally accessible. The `riderId` and `driverId` are used in rules for authorization.\n- **/rides/{rideId}/payments/{paymentId}:** Represents payment information for a given ride. It assumes that only authorized users (either the driver or the rider involved in the ride) can access the payment details associated with that ride.  Similar to Rides, authorization relies on `riderId` and `driverId` existing in the parent `ride` document.\n- **/rides/{rideId}/ratings/{ratingId}:** Represents ratings for a specific ride. Authorization is based on the parent ride's `riderId` and `driverId`, ensuring only participants can view/create ratings for that ride.\n\nThis structure emphasizes authorization independence by storing relevant authorization data (like `riderId` and `driverId` in `rides`, `payments`, and `ratings` collections) directly within the documents, eliminating the need for complex `get()` calls in security rules. This design facilitates simpler, more robust rules and enables atomic operations."
+  }
+}
