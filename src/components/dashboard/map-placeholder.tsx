@@ -8,7 +8,7 @@ import type { UserProfile } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Skeleton } from '../ui/skeleton';
 
-const mapImageUrl = "https://images.unsplash.com/photo-1596495758197-2a1e051352c3?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D";
+const mapImageUrl = "https://upload.wikimedia.org/wikipedia/commons/2/29/Nyeri_CBD.jpg";
 const mapImageHint = "Nyeri Kenya";
 
 // Static positions for users on the map.
