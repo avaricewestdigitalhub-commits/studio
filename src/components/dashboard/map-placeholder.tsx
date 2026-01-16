@@ -9,7 +9,9 @@ import type { UserProfile } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Skeleton } from '../ui/skeleton';
 
-const mapImageUrl = PlaceHolderImages.find(p => p.id === 'map-background')?.imageUrl || '';
+const mapImage = PlaceHolderImages.find(p => p.id === 'map-background');
+const mapImageUrl = mapImage?.imageUrl || '';
+const mapImageHint = mapImage?.imageHint || 'city map';
 
 // Static positions for users on the map.
 // In a real app, this would come from live location data.
@@ -43,7 +45,7 @@ export function MapPlaceholder() {
         alt="Map background"
         fill
         className="object-cover"
-        data-ai-hint="city map"
+        data-ai-hint={mapImageHint}
       />
       <div className="absolute inset-0 bg-black/10" />
       <TooltipProvider>
