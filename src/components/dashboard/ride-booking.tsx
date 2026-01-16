@@ -114,7 +114,7 @@ export function RideBooking() {
   };
 
   return (
-    <Card className="w-full max-w-md shadow-2xl bg-card/90 backdrop-blur-sm">
+    <Card className="w-full">
       <CardHeader>
         <CardTitle className="font-headline text-2xl">Where to?</CardTitle>
       </CardHeader>
@@ -199,5 +199,3 @@ export function RideBooking() {
     </Card>
   );
 }
-
-    
