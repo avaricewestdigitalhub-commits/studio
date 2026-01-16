@@ -8,6 +8,7 @@ export type UserProfile = {
   userType: 'rider' | 'driver' | 'agent';
   isVerified?: boolean;
   isSponsored?: boolean;
+  isAdmin?: boolean;
   earnings?: number;
   theme?: string;
   currentLocation?: string;
@@ -44,6 +45,16 @@ export type Message = {
   senderId: string;
   text: string;
   timestamp: any; // Firestore Timestamp
+};
+
+export type MessageToAdmin = {
+  id: string;
+  senderId: string;
+  senderName: string;
+  senderEmail: string;
+  text: string;
+  timestamp: any; // Firestore Timestamp
+  isRead: boolean;
 };
 
 export type Vendor = {

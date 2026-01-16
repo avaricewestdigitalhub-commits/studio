@@ -95,6 +95,14 @@ service cloud.firestore {
     }
 
     /**
+     * Checks if the user is an administrator.
+     */
+    function isAdmin(userId) {
+      let userProfile = get(/databases/$(database)/documents/users/$(userId)/userProfile/$(userId));
+      return userProfile != null && userProfile.data.isAdmin == true;
+    }
+
+    /**
      * Checks if the incoming data only modifies fields that the user is allowed to change.
      * Prevents users from elevating privileges or changing immutable data.
      */
@@ -133,9 +141,10 @@ service cloud.firestore {
      */
     match /users/{userId}/userProfile/{profileId} {
       allow get: if isSignedIn();
-      allow list: if isSignedIn(); // Allow signed-in users to list profiles for the map feature.
+      // Allow admins to list all users.
+      allow list: if isSignedIn() && isAdmin(request.auth.uid);
       allow create: if isOwner(userId) && request.resource.data.id == userId && profileId == userId
-                      && request.resource.data.isVerified == false && request.resource.data.earnings == 0 && request.resource.data.isSponsored == false;
+                      && request.resource.data.isVerified == false && request.resource.data.earnings == 0 && request.resource.data.isSponsored == false && request.resource.data.isAdmin == false;
       allow update: if
         // Profile self-update, protecting sensitive fields
         (isOwner(userId) &&
@@ -143,7 +152,13 @@ service cloud.firestore {
           request.resource.data.userType == resource.data.userType &&
           request.resource.data.isVerified == resource.data.isVerified &&
           request.resource.data.isSponsored == resource.data.isSponsored &&
-          request.resource.data.earnings == resource.data.earnings
+          request.resource.data.earnings == resource.data.earnings &&
+          request.resource.data.isAdmin == resource.data.isAdmin // Prevent self-promotion to admin
+        ) ||
+        // Admin updating verification or sponsorship status
+        (isAdmin(request.auth.uid) &&
+         (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isVerified']) ||
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isSponsored']))
         ) ||
         // Rider becoming a driver or agent
         (isOwner(userId) &&
@@ -272,6 +287,17 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isSignedIn() && isSponsoredAgent(request.resource.data.agentId);
       allow update, delete: if isSignedIn() && isSponsoredAgent(resource.data.agentId);
+    }
+
+    /**
+     * @description Controls access to messages sent to administrators.
+     *              Any authenticated user can create a message.
+     *              Only admins can read, update (e.g., mark as read), or delete messages.
+     * @path /adminMessages/{messageId}
+     */
+    match /adminMessages/{messageId} {
+      allow list, read, update, delete: if isSignedIn() && isAdmin(request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid;
     }
   }
 }

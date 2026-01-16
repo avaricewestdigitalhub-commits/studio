@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, List, TrendingUp, User, Cog, Car, Store, Briefcase, Star, Building2, UserPlus } from 'lucide-react';
+import { Home, List, TrendingUp, User, Cog, Car, Store, Briefcase, Star, Building2, UserPlus, Shield, MessageSquare } from 'lucide-react';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import type { UserProfile } from '@/lib/types';
@@ -23,6 +23,7 @@ const links = [
 ];
 
 const bottomLinks = [
+  { href: '/contact-admin', label: 'Contact Admin', icon: MessageSquare },
   { href: '/profile', label: 'Profile', icon: User },
   { href: '/settings', label: 'Settings', icon: Cog },
 ]
@@ -43,6 +44,21 @@ export function SidebarNav() {
     <div className="flex h-full flex-col">
       <div className="flex-1">
         <SidebarMenu>
+          {isProfileLoading && <SidebarMenuSkeleton showIcon />}
+           {!isProfileLoading && userProfile?.isAdmin && (
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === '/admin'}
+                tooltip="Admin Portal"
+              >
+                <Link href="/admin">
+                  <Shield />
+                  <span>Admin Portal</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
           {links.map((link) => (
             <SidebarMenuItem key={link.href}>
               <SidebarMenuButton
