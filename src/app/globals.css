@@ -8,11 +8,11 @@ body {
 
 @layer base {
   :root {
-    --background: 220 20% 98%;
+    --background: 0 0% 100%;
     --foreground: 224 71.4% 4.1%;
-    --card: 220 20% 100%;
+    --card: 0 0% 100%;
     --card-foreground: 224 71.4% 4.1%;
-    --popover: 220 20% 100%;
+    --popover: 0 0% 100%;
     --popover-foreground: 224 71.4% 4.1%;
     --primary: 197 80% 50%;
     --primary-foreground: 210 20% 98%;
@@ -33,7 +33,7 @@ body {
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
     --radius: 0.5rem;
-    --sidebar-background: 220 20% 100%;
+    --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 224 71.4% 4.1%;
     --sidebar-primary: 197 80% 50%;
     --sidebar-primary-foreground: 210 20% 98%;
@@ -75,6 +75,52 @@ body {
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 217.2 32.6% 17.5%;
     --sidebar-ring: 197 80% 50%;
+  }
+  .blue {
+    --background: 210 40% 96.1%;
+    --foreground: 210 40% 3.9%;
+    --card: 210 40% 98%;
+    --card-foreground: 210 40% 3.9%;
+    --popover: 210 40% 98%;
+    --popover-foreground: 210 40% 3.9%;
+    --primary: 197 80% 50%;
+    --primary-foreground: 210 20% 98%;
+    --secondary: 210 40% 92%;
+    --secondary-foreground: 210 40% 3.9%;
+    --muted: 210 40% 92%;
+    --muted-foreground: 210 30% 40%;
+    --accent: 262 84% 60%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 20% 98%;
+    --border: 210 40% 88%;
+    --input: 210 40% 88%;
+    --ring: 197 80% 50%;
+    --sidebar-background: 210 40% 96.1%;
+    --sidebar-foreground: 210 40% 3.9%;
+  }
+  .gold {
+    --background: 45 90% 95%;
+    --foreground: 45 10% 10%;
+    --card: 45 90% 97%;
+    --card-foreground: 45 10% 10%;
+    --popover: 45 90% 97%;
+    --popover-foreground: 45 10% 10%;
+    --primary: 35 90% 55%;
+    --primary-foreground: 45 90% 98%;
+    --secondary: 45 90% 90%;
+    --secondary-foreground: 45 10% 10%;
+    --muted: 45 90% 90%;
+    --muted-foreground: 45 10% 40%;
+    --accent: 35 90% 65%;
+    --accent-foreground: 45 10% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 20% 98%;
+    --border: 45 90% 85%;
+    --input: 45 90% 85%;
+    --ring: 35 90% 55%;
+    --sidebar-background: 45 90% 95%;
+    --sidebar-foreground: 45 10% 10%;
   }
 }
 

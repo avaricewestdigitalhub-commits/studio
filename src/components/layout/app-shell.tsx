@@ -10,6 +10,7 @@ import {
 import { Logo } from '@/components/shared/logo';
 import { SidebarNav } from '@/components/layout/sidebar-nav';
 import { UserNav } from '@/components/shared/user-nav';
+import { ThemeSwitcher } from '@/components/shared/theme-switcher';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
@@ -27,7 +28,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
            <div className="md:hidden">
             <SidebarTrigger />
            </div>
-           <div className="ml-auto">
+           <div className="ml-auto flex items-center gap-2">
+            <ThemeSwitcher />
             <UserNav />
            </div>
         </header>
