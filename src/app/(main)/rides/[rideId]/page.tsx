@@ -6,9 +6,9 @@ import { doc, serverTimestamp } from 'firebase/firestore';
 import type { Ride, UserProfile } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { MapPin, DollarSign, Clock, User as UserIcon, CheckCircle } from 'lucide-react';
+import { MapPin, DollarSign, Clock, User as UserIcon, CheckCircle, PlayCircle } from 'lucide-react';
 import { Chat } from '@/components/rides/chat';
-import { format } from 'date-fns';
+import { format, formatDistanceToNow } from 'date-fns';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/hooks/use-toast';
@@ -83,6 +83,17 @@ export default function RideDetailPage() {
   );
   const { data: otherUserProfile, isLoading: isOtherUserProfileLoading } = useDoc<UserProfile>(otherUserProfileRef);
 
+  const isDriverView = user?.uid === ride?.driverId;
+
+  const handleStartRide = () => {
+    if (!rideRef) return;
+    updateDocumentNonBlocking(rideRef, { 
+        status: 'in progress',
+        startTime: new Date().toISOString()
+    });
+    toast({ title: 'Ride Started!', description: 'You are now on your way.'});
+  };
+
   const handleCompleteRide = () => {
      if (!rideRef || !ride || !driverProfileRef || !driverProfile) return;
 
@@ -120,7 +131,9 @@ export default function RideDetailPage() {
   
   const otherParticipantName = otherUserProfile ? `${otherUserProfile.firstName} ${otherUserProfile.lastName}` : 'User';
   const otherParticipantFallback = otherParticipantName.charAt(0).toUpperCase();
-  const canCompleteRide = ride.status === 'accepted' || ride.status === 'in progress';
+  const canStartRide = isDriverView && ride.status === 'accepted';
+  const canCompleteRide = isDriverView && ride.status === 'in progress';
+
 
   return (
     <div className="space-y-6">
@@ -157,16 +170,34 @@ export default function RideDetailPage() {
                             <Clock className="h-4 w-4" />
                             <span>Requested {format(new Date(ride.requestTime), 'PPp')}</span>
                         </div>
-                         <div className="font-bold text-primary">
+                        {ride.startTime && (
+                             <div className="flex items-center gap-2 text-muted-foreground">
+                                <PlayCircle className="h-4 w-4" />
+                                <span>Started {formatDistanceToNow(new Date(ride.startTime), { addSuffix: true })}</span>
+                            </div>
+                        )}
+                         {ride.endTime && (
+                             <div className="flex items-center gap-2 text-muted-foreground">
+                                <CheckCircle className="h-4 w-4" />
+                                <span>Completed {formatDistanceToNow(new Date(ride.endTime), { addSuffix: true })}</span>
+                            </div>
+                        )}
+                         <div className="font-bold text-primary pt-2">
                             {formatCurrency(ride.fare, currentUserProfile?.currency)}
                         </div>
                     </CardContent>
-                    {canCompleteRide && (
+                    {(canStartRide || canCompleteRide) && (
                         <CardFooter>
-                            <Button className="w-full" onClick={handleCompleteRide}>
-                                <CheckCircle className="mr-2 h-4 w-4" />
-                                Complete Ride
-                            </Button>
+                            {canStartRide && (
+                                <Button className="w-full" onClick={handleStartRide}>
+                                    <PlayCircle className="mr-2 h-4 w-4" /> Start Ride
+                                </Button>
+                            )}
+                             {canCompleteRide && (
+                                <Button className="w-full" onClick={handleCompleteRide}>
+                                    <CheckCircle className="mr-2 h-4 w-4" /> Complete Ride
+                                </Button>
+                             )}
                         </CardFooter>
                     )}
                 </Card>
