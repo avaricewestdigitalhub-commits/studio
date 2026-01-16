@@ -105,6 +105,14 @@ service cloud.firestore {
              (!requestData.keys().hasAny(['id', 'isVerified']));
     }
 
+    function isAllowedVendorEarningsUpdate(requestData, existingData) {
+      return requestData.id == existingData.id &&
+              requestData.ownerId == existingData.ownerId &&
+              requestData.name == existingData.name &&
+              requestData.description == existingData.description &&
+              requestData.earnings > existingData.earnings;
+    }
+
     // ------------------------------------------------------------------------
     // Collection Rules
     // ------------------------------------------------------------------------
@@ -203,7 +211,10 @@ service cloud.firestore {
     match /vendors/{vendorId} {
       allow read: if true;
       allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid && request.resource.data.earnings == 0;
-      allow update: if isSignedIn() && resource.data.ownerId == request.auth.uid && request.resource.data.ownerId == resource.data.ownerId;
+      allow update: if isSignedIn() && (
+          (resource.data.ownerId == request.auth.uid && request.resource.data.ownerId == resource.data.ownerId) ||
+          isAllowedVendorEarningsUpdate(request.resource.data, resource.data)
+      );
       allow delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
     }
 

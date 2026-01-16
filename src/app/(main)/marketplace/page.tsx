@@ -1,16 +1,20 @@
 'use client';
 
 import Image from 'next/image';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
-import type { Product } from '@/lib/types';
+import { useState } from 'react';
+import { useCollection, useFirestore, useMemoFirebase, useUser, updateDocumentNonBlocking } from '@/firebase';
+import { collection, query, orderBy, getDoc, doc } from 'firebase/firestore';
+import type { Product, Vendor } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { DollarSign } from 'lucide-react';
+import { DollarSign, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { toast } from '@/hooks/use-toast';
 
 export default function MarketplacePage() {
   const firestore = useFirestore();
+  const { user } = useUser();
+  const [loadingProductId, setLoadingProductId] = useState<string | null>(null);
 
   const productsQuery = useMemoFirebase(
     () => (firestore ? query(collection(firestore, 'products'), orderBy('name')) : null),
@@ -18,6 +22,65 @@ export default function MarketplacePage() {
   );
 
   const { data: products, isLoading } = useCollection<Product>(productsQuery);
+
+  const handleAddToCart = async (product: Product) => {
+    if (!user || !firestore) {
+      toast({
+        variant: 'destructive',
+        title: 'Please log in',
+        description: 'You need to be logged in to purchase products.',
+      });
+      return;
+    }
+
+    if (product.vendorId === user.uid) {
+      toast({
+        variant: 'destructive',
+        title: 'Cannot Buy Own Product',
+        description: 'You cannot purchase items from your own store.',
+      });
+      return;
+    }
+
+    setLoadingProductId(product.id);
+
+    try {
+      // 1. Get the vendor document
+      const vendorRef = doc(firestore, 'vendors', product.vendorId);
+      const vendorSnap = await getDoc(vendorRef);
+
+      if (!vendorSnap.exists()) {
+        throw new Error('Vendor not found');
+      }
+
+      const vendor = vendorSnap.data() as Vendor;
+
+      // 2. Calculate earnings (90% for vendor)
+      const vendorEarning = product.price * 0.90;
+      const newTotalEarnings = (vendor.earnings || 0) + vendorEarning;
+
+      // 3. Update vendor's earnings (non-blocking)
+      updateDocumentNonBlocking(vendorRef, { 
+        ...vendor, // Pass existing data to satisfy security rules
+        earnings: newTotalEarnings 
+      });
+
+      // 4. Show success toast
+      toast({
+        title: 'Purchase Successful!',
+        description: `${product.name} has been purchased. ${vendor.name} has been paid $${vendorEarning.toFixed(2)}.`,
+      });
+    } catch (error) {
+      console.error("Purchase failed:", error);
+      toast({
+        variant: 'destructive',
+        title: 'Something went wrong',
+        description: 'Could not complete your purchase. Please try again.',
+      });
+    } finally {
+      setLoadingProductId(null);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -66,7 +129,9 @@ export default function MarketplacePage() {
                   <DollarSign className="h-5 w-5" />
                   <span>{product.price.toFixed(2)}</span>
                 </div>
-                <Button>Add to Cart</Button>
+                <Button onClick={() => handleAddToCart(product)} disabled={loadingProductId === product.id}>
+                  {loadingProductId === product.id ? <Loader2 className="animate-spin" /> : 'Add to Cart'}
+                </Button>
               </CardFooter>
             </Card>
           ))}
