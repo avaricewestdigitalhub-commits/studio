@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -16,6 +16,7 @@ import { Separator } from '../ui/separator';
 import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { toast } from '@/hooks/use-toast';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const formSchema = z.object({
   pickup: z.string().min(1, 'Pickup location is required.'),
@@ -37,8 +38,35 @@ const rideDetails: Record<string, Omit<RideOption, 'name'>> = {
   'Luxury': { description: 'Premium cars, top drivers', price: '$35-45', eta: '12 min', icon: Car },
 };
 
+function RideBookingSkeleton() {
+    return (
+        <Card className="w-full">
+            <CardHeader>
+                <CardTitle className="font-headline text-2xl">Where to?</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <div className="space-y-2">
+                    <Skeleton className="h-6 w-20" />
+                    <Skeleton className="h-10 w-full" />
+                </div>
+                <div className="space-y-2">
+                    <Skeleton className="h-6 w-24" />
+                    <Skeleton className="h-10 w-full" />
+                </div>
+            </CardContent>
+            <CardFooter className="flex-col items-stretch">
+                <Skeleton className="h-10 w-full" />
+            </CardFooter>
+        </Card>
+    );
+}
 
 export function RideBooking() {
+  const [hasMounted, setHasMounted] = useState(false);
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<SuggestRideOptionsOutput | null>(null);
@@ -143,6 +171,10 @@ export function RideBooking() {
     });
     setResult(null); // Clear results after booking
   };
+  
+  if (!hasMounted) {
+    return <RideBookingSkeleton />;
+  }
 
   return (
     <Card className="w-full">
