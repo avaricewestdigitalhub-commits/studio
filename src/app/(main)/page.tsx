@@ -2,6 +2,10 @@
 
 import { RideBooking } from '@/components/dashboard/ride-booking';
 import { MapPlaceholder } from '@/components/dashboard/map-placeholder';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { List, TrendingUp } from 'lucide-react';
+import Link from 'next/link';
 
 export default function DashboardPage() {
     return (
@@ -13,11 +17,36 @@ export default function DashboardPage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 flex-1">
                 <div className="lg:col-span-2">
-                    <RideBooking />
+                     <RideBooking />
                 </div>
                 <div className="lg:col-span-3 h-full min-h-[500px]">
                     <MapPlaceholder />
                 </div>
+            </div>
+            
+             <div className="mt-6">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Quick Actions</CardTitle>
+                        <CardDescription>Navigate to key areas of the app.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid gap-4 md:grid-cols-2">
+                         <Link href="/rides" passHref>
+                            <Card className="hover:bg-muted/50 transition-colors h-full flex flex-col justify-center items-center p-6 text-center">
+                                <List className="h-12 w-12 text-primary mb-4" />
+                                <h3 className="text-lg font-semibold">My Rides</h3>
+                                <p className="text-sm text-muted-foreground">View your past and current rides.</p>
+                            </Card>
+                        </Link>
+                         <Link href="/driver" passHref>
+                             <Card className="hover:bg-muted/50 transition-colors h-full flex flex-col justify-center items-center p-6 text-center">
+                                <TrendingUp className="h-12 w-12 text-primary mb-4" />
+                                <h3 className="text-lg font-semibold">Driver Mode</h3>
+                                <p className="text-sm text-muted-foreground">Manage rides and earnings.</p>
+                            </Card>
+                        </Link>
+                    </CardContent>
+                </Card>
             </div>
         </div>
     );

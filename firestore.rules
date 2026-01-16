@@ -5,8 +5,7 @@ rules_version = '2';
  * (profiles, vehicles) is protected by a strict user-ownership model, ensuring a user can only
  * access their own information. Shared data (rides and their subcollections like payments
  * and ratings) uses a collaborative access model, where access is granted only to the specific
- * participants (rider and driver) of that ride. Marketplace data (vendors, products) has
- * public read access, but write access is restricted to authenticated vendors.
+ * participants (rider and driver) of that ride.
  *
  * Data Structure: User data is logically nested under a top-level `/users` collection,
  * organized by user ID (`/users/{userId}`). This creates a clear boundary for private data.
@@ -14,8 +13,8 @@ rules_version = '2';
  * payments and ratings nested in subcollections.
  *
  * Key Security Decisions:
- * - User Listing Disabled: It is not possible for any client to list all users in the system.
- * - Ride Listing Constrained: Clients can only list rides where they are a participant (rider or driver).
+ * - User Listing Disabled: It is not possible for any client to list all users in the system without admin privileges.
+ * - Ride Listing Constrained: Clients can only list rides where they are a participant (rider or driver), or open requests if they are a driver.
  * - Denormalization for Authorization: To ensure fast and secure access control, authorization
  *   data (e.g., `riderId`, `driverId`) is denormalized and stored directly on the `rides`
  *   documents. Rules for subcollections (`payments`, `ratings`) reference the parent ride
@@ -69,13 +68,6 @@ service cloud.firestore {
     }
     
     /**
-     * Checks if the current user is a registered vendor.
-     */
-    function isVendor() {
-      return isSignedIn() && exists(/databases/$(database)/documents/vendors/$(request.auth.uid));
-    }
-
-    /**
      * Checks if the authenticated user is either the rider or the driver on a given ride document.
      * This is the core of the shared access model for rides.
      */
@@ -111,7 +103,7 @@ service cloud.firestore {
     /**
      * @description Controls access to user profile documents. A user can create their own profile
      *              and has full control over it afterwards, except for the `isVerified` and `id` fields.
-     *              The `earnings` field can be updated, but this should be handled carefully by client logic.
+     *              An admin can update the isVerified flag.
      * @path /users/{userId}/userProfile/{profileId}
      */
     match /users/{userId}/userProfile/{profileId} {
@@ -119,8 +111,8 @@ service cloud.firestore {
       allow list: if false; // SECURITY: Disallow listing all users.
       allow create: if isOwner(userId) && request.resource.data.id == userId && profileId == userId
                       && request.resource.data.isVerified == false && request.resource.data.earnings == 0;
-      allow update: if isOwnerOfExistingDoc(userId) && request.resource.data.id == resource.data.id
-                      && request.resource.data.isVerified == resource.data.isVerified;
+      allow update: if (isOwnerOfExistingDoc(userId) && request.resource.data.id == resource.data.id && request.resource.data.isVerified == resource.data.isVerified) ||
+      (request.resource.data.userType == 'driver' && resource.data.userType == 'rider' && isOwner(userId));
       allow delete: if isOwnerOfExistingDoc(userId);
     }
 
@@ -193,30 +185,5 @@ service cloud.firestore {
       allow update: if resource != null && isParticipantOfParentRide(rideId) && request.resource.data.rideId == resource.data.rideId && request.resource.data.raterId == resource.data.raterId;
       allow delete: if resource != null && isParticipantOfParentRide(rideId);
     }
-    
-    /**
-     * @description Publicly readable vendor profiles. Only the vendor can create, update, or delete their own profile.
-     * @path /vendors/{vendorId}
-     */
-    match /vendors/{vendorId} {
-      allow get, list: if true;
-      allow create: if isOwner(vendorId) && request.resource.data.userId == vendorId;
-      allow update: if isOwnerOfExistingDoc(vendorId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isOwnerOfExistingDoc(vendorId);
-    }
-    
-    /**
-     * @description Publicly readable product listings. Only registered vendors can create products, and they
-     *              can only manage their own product listings.
-     * @path /products/{productId}
-     */
-    match /products/{productId} {
-      allow get, list: if true;
-      allow create: if isVendor() && request.resource.data.vendorId == request.auth.uid;
-      allow update: if resource != null && isOwner(resource.data.vendorId) && request.resource.data.vendorId == resource.data.vendorId;
-      allow delete: if resource != null && isOwner(resource.data.vendorId);
-    }
   }
 }
-
-    

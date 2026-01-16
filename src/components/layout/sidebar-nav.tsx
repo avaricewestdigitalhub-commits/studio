@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, List, ShoppingBag, TrendingUp, User, Cog, Briefcase, Store } from 'lucide-react';
+import { Home, List, TrendingUp, User, Cog, Car } from 'lucide-react';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import type { UserProfile } from '@/lib/types';
@@ -17,7 +17,6 @@ const links = [
   { href: '/', label: 'Dashboard', icon: Home },
   { href: '/rides', label: 'My Rides', icon: List },
   { href: '/driver', label: 'Driver Mode', icon: TrendingUp },
-  { href: '/marketplace', label: 'Marketplace', icon: ShoppingBag },
 ];
 
 const bottomLinks = [
@@ -37,7 +36,7 @@ export function SidebarNav() {
   
   const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
 
-  const isVendor = userProfile?.userType === 'vendor';
+  const isDriver = userProfile?.userType === 'driver';
 
   return (
     <div className="flex h-full flex-col">
@@ -58,34 +57,19 @@ export function SidebarNav() {
             </SidebarMenuItem>
           ))}
            {isProfileLoading && <Skeleton className="h-8 w-full" />}
-           {!isProfileLoading && user && (
-            isVendor ? (
+           {!isProfileLoading && user && !isDriver && (
               <SidebarMenuItem>
                 <SidebarMenuButton
                   asChild
-                  isActive={pathname === `/vendor/${user.uid}`}
-                  tooltip="My Store"
+                  isActive={pathname === '/become-driver'}
+                  tooltip="Become a Driver"
                 >
-                  <Link href={`/vendor/${user.uid}`}>
-                    <Store />
-                    <span>My Store</span>
+                  <Link href="/become-driver">
+                    <Car />
+                    <span>Become a Driver</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-            ) : (
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  asChild
-                  isActive={pathname === '/become-vendor'}
-                  tooltip="Become a Vendor"
-                >
-                  <Link href="/become-vendor">
-                    <Briefcase />
-                    <span>Become a Vendor</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            )
            )}
         </SidebarMenu>
       </div>

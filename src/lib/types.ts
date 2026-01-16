@@ -5,7 +5,7 @@ export type UserProfile = {
   email: string;
   phoneNumber?: string;
   profilePictureUrl?: string;
-  userType: 'rider' | 'driver' | 'vendor';
+  userType: 'rider' | 'driver';
   isVerified?: boolean;
   earnings?: number;
 };
@@ -25,23 +25,15 @@ export type Ride = {
   payoutStatus?: 'pending' | 'completed';
 };
 
-export type Product = {
-  id: string;
-  vendorId: string;
-  vendorName: string;
-  name: string;
-  description: string;
-  price: number;
-  imageUrl: string;
-  imageHint: string;
-};
-
-export type Vendor = {
-  id: string;
-  userId: string;
-  storeName: string;
-  storeDescription: string;
-};
+export type Vehicle = {
+    id: string;
+    driverId: string;
+    make: string;
+    model: string;
+    year: number;
+    licensePlate: string;
+    vehicleType: string;
+}
 
 export type Message = {
   id: string;
@@ -50,5 +42,3 @@ export type Message = {
   text: string;
   timestamp: any; // Firestore Timestamp
 };
-
-    

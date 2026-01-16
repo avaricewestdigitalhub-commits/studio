@@ -34,7 +34,8 @@
         },
         "userType": {
           "type": "string",
-          "description": "Indicates if the user is a rider, driver, or vendor. Values can be 'rider', 'driver', or 'vendor'."
+          "description": "Indicates if the user is a 'rider' or a 'driver'.",
+          "enum": ["rider", "driver"]
         },
         "isVerified": {
           "type": "boolean",
@@ -50,7 +51,6 @@
         "firstName",
         "lastName",
         "email",
-        "phoneNumber",
         "userType"
       ]
     },
@@ -254,84 +254,6 @@
         "ratingDate"
       ]
     },
-    "Vendor": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Vendor",
-      "type": "object",
-      "description": "Represents a vendor who sells products in the marketplace.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Vendor entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "The user ID of the vendor."
-        },
-        "storeName": {
-          "type": "string",
-          "description": "The name of the vendor's store."
-        },
-        "storeDescription": {
-          "type": "string",
-          "description": "A description of the vendor's store."
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "storeName"
-      ]
-    },
-    "Product": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Product",
-      "type": "object",
-      "description": "Represents a product sold in the marketplace.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Product entity."
-        },
-        "vendorId": {
-          "type": "string",
-          "description": "Reference to the Vendor. (Relationship: Vendor 1:N Product)"
-        },
-        "vendorName": {
-          "type": "string",
-          "description": "The name of the vendor's store."
-        },
-        "name": {
-          "type": "string",
-          "description": "The product's name."
-        },
-        "description": {
-          "type": "string",
-          "description": "The product's description."
-        },
-        "price": {
-          "type": "number",
-          "description": "The product's price."
-        },
-        "imageUrl": {
-          "type": "string",
-          "description": "URL of the product's image.",
-          "format": "uri"
-        },
-        "imageHint": {
-          "type": "string",
-          "description": "AI hint for the product image."
-        }
-      },
-      "required": [
-        "id",
-        "vendorId",
-        "vendorName",
-        "name",
-        "price",
-        "imageUrl"
-      ]
-    },
     "Message": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Message",
@@ -488,42 +410,8 @@
             }
           ]
         }
-      },
-      {
-        "path": "/vendors/{vendorId}",
-        "definition": {
-          "entityName": "Vendor",
-          "schema": {
-            "$ref": "#/backend/entities/Vendor"
-          },
-          "description": "Stores vendor information. A user can create their own vendor profile. Anyone can read vendor profiles.",
-          "params": [
-            {
-              "name": "vendorId",
-              "description": "The unique identifier of the vendor, same as the user ID."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/products/{productId}",
-        "definition": {
-          "entityName": "Product",
-          "schema": {
-            "$ref": "#/backend/entities/Product"
-          },
-          "description": "Stores all products available in the marketplace. Only vendors can create products.",
-          "params": [
-            {
-              "name": "productId",
-              "description": "The unique identifier of the product."
-            }
-          ]
-        }
       }
     ],
-    "reasoning": "The Firestore structure is designed to provide a secure, scalable, and easily maintainable backend for the HYBRID NY-DASH application.  It leverages path-based ownership and denormalization to ensure authorization independence, enabling robust security rules and atomic operations. Each collection is designed with a homogeneous security posture to streamline rule creation and maintenance. The structure supports listing operations without compromising security by avoiding filtering in rules.\n\n- **/users/{userId}/userProfile:**  This path stores user profile information.  It supports individual user read/write access. This uses path-based ownership.\n- **/users/{userId}/vehicles/{vehicleId}:** This structure represents the `1:N` relationship between `User` and `Vehicle`.  It allows drivers to manage their vehicle information. Path-based ownership ensures only the driver can access these documents.\n- **/rides/{rideId}:**  This collection stores ride information. Authorization is based on `riderId` and `driverId`, supporting scenarios where both the rider and driver need access to ride details. This collection does NOT contain user-owned data but is globally accessible. The `riderId` and `driverId` are used in rules for authorization.\n- **/rides/{rideId}/messages/{messageId}:** This subcollection stores chat messages for a specific ride. Access is restricted to the participants of the parent ride, ensuring private communication.\n- **/rides/{rideId}/payments/{paymentId}:** Represents payment information for a given ride. It assumes that only authorized users (either the driver or the rider involved in the ride) can access the payment details associated with that ride.  Similar to Rides, authorization relies on `riderId` and `driverId` existing in the parent `ride` document.\n- **/rides/{rideId}/ratings/{ratingId}:** Represents ratings for a specific ride. Authorization is based on the parent ride's `riderId` and `driverId`, ensuring only participants can view/create ratings for that ride.\n- **/vendors/{vendorId}:** Stores public information about a vendor's store. Allows vendors to manage their own profile.\n- **/products/{productId}:** Stores all products from all vendors. Products contain a `vendorId` for linking back to the vendor. This flat structure allows for easy querying of all products in the marketplace."
+    "reasoning": "The Firestore structure is designed to provide a secure and scalable backend for the rideshare app. It leverages path-based ownership for user-specific data like profiles and vehicles, ensuring only the owner can modify them. Shared data, such as rides and their subcollections (messages, payments, ratings), is structured to allow access only for the participants of that specific ride. This model enhances security and simplifies rule implementation by keeping authorization logic tied directly to the data it protects."
   }
 }
-
-    

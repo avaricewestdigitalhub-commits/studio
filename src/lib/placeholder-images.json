@@ -37,30 +37,6 @@
       "imageHint": "luxury car"
     },
     {
-      "id": "product-1",
-      "description": "Marketplace product 1",
-      "imageUrl": "https://images.unsplash.com/photo-1646752999955-e7c82332d76e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjYXIlMjBjaGFyZ2VyfGVufDB8fHx8MTc2ODU3NzgyM3ww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "car charger"
-    },
-    {
-      "id": "product-2",
-      "description": "Marketplace product 2",
-      "imageUrl": "https://images.unsplash.com/photo-1648326003427-335b7047c277?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxwaG9uZSUyMG1vdW50fGVufDB8fHx8MTc2ODU3NzgyM3ww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "phone mount"
-    },
-    {
-      "id": "product-3",
-      "description": "Marketplace product 3",
-      "imageUrl": "https://images.unsplash.com/photo-1765423587693-afd93c579a2d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHx0cmF2ZWwlMjBwaWxsb3d8ZW58MHx8fHwxNzY4NTc3ODI0fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "travel pillow"
-    },
-    {
-      "id": "product-4",
-      "description": "Marketplace product 4",
-      "imageUrl": "https://images.unsplash.com/photo-1605608800690-9e496dfdac1c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHx3YXRlciUyMGJvdHRsZXxlbnwwfHx8fDE3Njg0ODQ1MjJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "water bottle"
-    },
-    {
       "id": "map-background",
       "description": "Map background",
       "imageUrl": "https://images.unsplash.com/photo-1522678073884-26b1b87526e4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxjaXR5JTIwbWFwfGVufDB8fHx8MTc2ODU2MDQ3M3ww&ixlib=rb-4.1.0&q=80&w=1080",
