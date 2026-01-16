@@ -1,0 +1,163 @@
+'use client';
+
+import { useState } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { MapPin, ArrowRight, Clock, DollarSign, Loader2, Car, Users, Zap } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { suggestRideOptions, SuggestRideOptionsOutput } from '@/ai/flows/suggest-ride-options';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Separator } from '../ui/separator';
+
+const formSchema = z.object({
+  pickup: z.string().min(1, 'Pickup location is required.'),
+  destination: z.string().min(1, 'Destination is required.'),
+});
+
+type RideOption = {
+  name: string;
+  description: string;
+  price: string;
+  eta: string;
+  icon: React.ElementType;
+};
+
+const rideDetails: Record<string, Omit<RideOption, 'name'>> = {
+  'Standard': { description: 'Affordable, everyday rides', price: '$15-20', eta: '10 min', icon: Car },
+  'Shared': { description: 'Share with others, save money', price: '$10-14', eta: '15 min', icon: Users },
+  'Express': { description: 'Get there faster, no detours', price: '$22-28', eta: '8 min', icon: Zap },
+  'Luxury': { description: 'Premium cars, top drivers', price: '$35-45', eta: '12 min', icon: Car },
+};
+
+
+export function RideBooking() {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<SuggestRideOptionsOutput | null>(null);
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      pickup: '123 Main St, New York, NY',
+      destination: '',
+    },
+  });
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setLoading(true);
+    setError(null);
+    setResult(null);
+
+    try {
+      const output = await suggestRideOptions({
+        destination: values.destination,
+        currentDemand: 'High', // Mocked value
+      });
+      setResult(output);
+    } catch (e) {
+      setError('Failed to get ride suggestions. Please try again.');
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const getRideOptionDetails = (optionName: string): RideOption => {
+    const key = Object.keys(rideDetails).find(k => optionName.toLowerCase().includes(k.toLowerCase())) || 'Standard';
+    return {
+        name: optionName,
+        ...rideDetails[key]
+    };
+  }
+
+  return (
+    <Card className="w-full max-w-md shadow-2xl bg-card/90 backdrop-blur-sm">
+      <CardHeader>
+        <CardTitle className="font-headline text-2xl">Where to?</CardTitle>
+      </CardHeader>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+          <CardContent className="space-y-4">
+            <FormField
+              control={form.control}
+              name="pickup"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="flex items-center gap-2"><MapPin className="text-muted-foreground" /> Pickup</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter pickup location" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="destination"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="flex items-center gap-2"><MapPin className="text-muted-foreground" /> Destination</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter destination" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </CardContent>
+          <CardFooter className="flex-col items-stretch">
+            <Button type="submit" disabled={loading} className="w-full bg-primary hover:bg-primary/90">
+              {loading ? <Loader2 className="animate-spin" /> : 'Find a Ride'}
+              {!loading && <ArrowRight />}
+            </Button>
+          </CardFooter>
+        </form>
+      </Form>
+      {error && (
+         <div className="p-6 pt-0">
+            <Alert variant="destructive">
+                <AlertTitle>Error</AlertTitle>
+                <AlertDescription>{error}</AlertDescription>
+            </Alert>
+         </div>
+      )}
+      {result && (
+        <div className="p-6 pt-0">
+          <Separator className="my-4"/>
+          <h3 className="mb-4 text-lg font-semibold font-headline">Suggested Rides</h3>
+          <div className="space-y-4">
+            {result.rideOptions.map((option) => {
+                const details = getRideOptionDetails(option);
+                return (
+                    <button key={details.name} className="w-full text-left">
+                        <Card className="hover:border-primary hover:bg-secondary transition-colors">
+                            <CardContent className="p-4 flex items-center gap-4">
+                                <details.icon className="h-8 w-8 text-primary" />
+                                <div className="flex-grow">
+                                    <p className="font-bold">{details.name}</p>
+                                    <p className="text-sm text-muted-foreground">{details.description}</p>
+                                </div>
+                                <div className="text-right">
+                                    <p className="font-bold">{details.price}</p>
+                                    <p className="text-sm text-muted-foreground">{details.eta}</p>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </button>
+                )
+            })}
+          </div>
+          <Alert className="mt-4 border-accent">
+            <AlertTitle className="text-accent">AI Recommendation</AlertTitle>
+            <AlertDescription>{result.reasoning}</AlertDescription>
+          </Alert>
+        </div>
+      )}
+    </Card>
+  );
+}

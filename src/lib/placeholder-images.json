@@ -1,3 +1,70 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "user-1",
+      "description": "User avatar 1",
+      "imageUrl": "https://images.unsplash.com/flagged/photo-1595514191830-3e96a518989b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8cGVyc29uJTIwcG9ydHJhaXR8ZW58MHx8fHwxNzY4NTYwNDczfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "user-2",
+      "description": "User avatar 2",
+      "imageUrl": "https://images.unsplash.com/photo-1600180758890-6b94519a8ba6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3Njg1NjA0NzN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "driver-1",
+      "description": "Driver avatar 1",
+      "imageUrl": "https://images.unsplash.com/photo-1746767310641-4fa607ceb157?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxkcml2ZXIlMjBwb3J0cmFpdHxlbnwwfHx8fDE3Njg0NjQyMDZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "driver portrait"
+    },
+    {
+      "id": "standard-car",
+      "description": "Standard car",
+      "imageUrl": "https://images.unsplash.com/photo-1658662160331-62f7e52e63de?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzZWRhbiUyMGNhcnxlbnwwfHx8fDE3Njg1NTY1ODF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sedan car"
+    },
+    {
+      "id": "suv-car",
+      "description": "SUV car",
+      "imageUrl": "https://images.unsplash.com/photo-1615063029891-497bebd4f03c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzdXYlMjBjYXJ8ZW58MHx8fHwxNzY4NDU4ODUwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "suv car"
+    },
+    {
+      "id": "luxury-car",
+      "description": "Luxury car",
+      "imageUrl": "https://images.unsplash.com/photo-1519245659620-e859806a8d3b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxsdXh1cnklMjBjYXJ8ZW58MHx8fHwxNzY4NTIxMjk4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "luxury car"
+    },
+    {
+      "id": "product-1",
+      "description": "Marketplace product 1",
+      "imageUrl": "https://images.unsplash.com/photo-1646752999955-e7c82332d76e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjYXIlMjBjaGFyZ2VyfGVufDB8fHx8MTc2ODU3NzgyM3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "car charger"
+    },
+    {
+      "id": "product-2",
+      "description": "Marketplace product 2",
+      "imageUrl": "https://images.unsplash.com/photo-1648326003427-335b7047c277?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxwaG9uZSUyMG1vdW50fGVufDB8fHx8MTc2ODU3NzgyM3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "phone mount"
+    },
+    {
+      "id": "product-3",
+      "description": "Marketplace product 3",
+      "imageUrl": "https://images.unsplash.com/photo-1765423587693-afd93c579a2d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHx0cmF2ZWwlMjBwaWxsb3d8ZW58MHx8fHwxNzY4NTc3ODI0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "travel pillow"
+    },
+    {
+      "id": "product-4",
+      "description": "Marketplace product 4",
+      "imageUrl": "https://images.unsplash.com/photo-1605608800690-9e496dfdac1c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHx3YXRlciUyMGJvdHRsZXxlbnwwfHx8fDE3Njg0ODQ1MjJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "water bottle"
+    },
+    {
+      "id": "map-background",
+      "description": "Map background",
+      "imageUrl": "https://images.unsplash.com/photo-1522678073884-26b1b87526e4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxjaXR5JTIwbWFwfGVufDB8fHx8MTc2ODU2MDQ3M3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "city map"
+    }
+  ]
 }
