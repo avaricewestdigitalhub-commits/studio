@@ -12,42 +12,25 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/shared/logo';
 import { useState, useEffect } from 'react';
-import { useAuth, useUser, useFirestore, initiateEmailSignUp, setDocumentNonBlocking } from '@/firebase';
+import { useAuth, useUser, initiateEmailSignUp, initiateGoogleSignIn } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { toast } from '@/hooks/use-toast';
-import { doc } from 'firebase/firestore';
 
 export default function SignupPage() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const auth = useAuth();
-  const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
 
   useEffect(() => {
     if (!isUserLoading && user) {
-      const [firstName, ...lastName] = fullName.split(' ');
-      const userProfile = {
-        id: user.uid,
-        firstName: firstName || '',
-        lastName: lastName.join(' ') || '',
-        email: user.email,
-        userType: 'rider', // default to rider
-        phoneNumber: '',
-        profilePictureUrl: '',
-        earnings: 0,
-        isVerified: false,
-        isSponsored: false,
-      };
-      const userDocRef = doc(firestore, 'users', user.uid, 'userProfile', user.uid);
-      setDocumentNonBlocking(userDocRef, userProfile, { merge: true });
       router.push('/');
     }
-  }, [user, isUserLoading, router, firestore, fullName]);
+  }, [user, isUserLoading, router]);
 
-  const handleSignUp = async (e: React.FormEvent) => {
+  const handleSignUp = (e: React.FormEvent) => {
     e.preventDefault();
     if (!fullName || !email || !password) {
       toast({
@@ -57,23 +40,11 @@ export default function SignupPage() {
       });
       return;
     }
-    try {
-      await initiateEmailSignUp(auth, email, password);
-    } catch (error: any) {
-       toast({
-        variant: 'destructive',
-        title: 'Signup Failed',
-        description: error.message || 'An unexpected error occurred.',
-      });
-    }
+    initiateEmailSignUp(auth, email, password, fullName);
   };
   
   const handleGoogleSignup = () => {
-    // Google sign-up logic will be added here.
-    toast({
-      title: 'Coming Soon!',
-      description: 'Google sign-up is not yet implemented.',
-    });
+    initiateGoogleSignIn(auth);
   };
 
   if (isUserLoading || (!isUserLoading && user)) {

@@ -42,9 +42,14 @@ export function UserNav() {
   
   if (!user) {
     return (
-      <Button asChild variant="outline">
-        <Link href="/login">Log In</Link>
-      </Button>
+      <div className="flex items-center gap-2">
+        <Button asChild variant="outline">
+          <Link href="/login">Log In</Link>
+        </Button>
+        <Button asChild>
+            <Link href="/signup">Sign Up</Link>
+        </Button>
+      </div>
     )
   }
 

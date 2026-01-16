@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/shared/logo';
 import { useState, useEffect } from 'react';
-import { useAuth, useUser, initiateEmailSignIn } from '@/firebase';
+import { useAuth, useUser, initiateEmailSignIn, initiateGoogleSignIn } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { toast } from '@/hooks/use-toast';
 
@@ -43,11 +43,7 @@ export default function LoginPage() {
   };
 
   const handleGoogleLogin = () => {
-    // Google sign-in logic will be added here.
-    toast({
-      title: 'Coming Soon!',
-      description: 'Google sign-in is not yet implemented.',
-    });
+    initiateGoogleSignIn(auth);
   };
   
   if (isUserLoading || (!isUserLoading && user)) {
