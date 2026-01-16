@@ -15,6 +15,8 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 export default function RidesPage() {
   const { user } = useUser();
@@ -47,6 +49,7 @@ export default function RidesPage() {
                 <TableHead>Driver ID</TableHead>
                 <TableHead className="text-right">Fare</TableHead>
                 <TableHead className="text-center">Status</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -61,6 +64,7 @@ export default function RidesPage() {
                     <TableCell><Skeleton className="h-5 w-28" /></TableCell>
                     <TableCell className="text-right"><Skeleton className="h-5 w-16 ml-auto" /></TableCell>
                     <TableCell className="text-center"><Skeleton className="h-6 w-24 mx-auto" /></TableCell>
+                    <TableCell className="text-right"><Skeleton className="h-9 w-20 ml-auto" /></TableCell>
                   </TableRow>
                 ))
               )}
@@ -83,17 +87,23 @@ export default function RidesPage() {
                       className={cn(
                         ride.status === 'completed' && 'border-green-500 text-green-500',
                         ride.status === 'cancelled' && 'border-red-500 text-red-500',
-                        ride.status === 'in progress' && 'border-blue-500 text-blue-500'
+                        ride.status === 'in progress' && 'border-blue-500 text-blue-500',
+                        ride.status === 'accepted' && 'border-blue-500 text-blue-500'
                       )}
                     >
                       {ride.status}
                     </Badge>
                   </TableCell>
+                  <TableCell className="text-right">
+                    <Button asChild variant="outline" size="sm">
+                      <Link href={`/rides/${ride.id}`}>View Ride</Link>
+                    </Button>
+                  </TableCell>
                 </TableRow>
               ))}
                {!isLoading && (!rideHistory || rideHistory.length === 0) && (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center h-24">
+                  <TableCell colSpan={6} className="text-center h-24">
                     You have no ride history.
                   </TableCell>
                 </TableRow>
