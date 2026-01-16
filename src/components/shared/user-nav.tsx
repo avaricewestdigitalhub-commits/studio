@@ -11,25 +11,49 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { LogOut, Settings, User } from 'lucide-react';
-import { userProfile } from '@/lib/data';
+import { LogOut, Settings, User, UserCog } from 'lucide-react';
+import { useUser, useAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
+import { Skeleton } from '../ui/skeleton';
 
 export function UserNav() {
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+
+  const handleLogout = async () => {
+    await signOut(auth);
+  };
+
+  if (isUserLoading) {
+    return <Skeleton className="h-9 w-9 rounded-full" />;
+  }
+  
+  if (!user) {
+    return (
+      <Button asChild variant="outline">
+        <Link href="/login">Log In</Link>
+      </Button>
+    )
+  }
+
+  const name = user.displayName || user.email?.split('@')[0] || 'User';
+  const fallback = name.charAt(0).toUpperCase();
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-9 w-9">
-            <AvatarImage src={userProfile.avatarUrl} alt={userProfile.name} />
-            <AvatarFallback>{userProfile.name.charAt(0)}</AvatarFallback>
+            <AvatarImage src={user.photoURL || undefined} alt={name} />
+            <AvatarFallback>{fallback}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{userProfile.name}</p>
-            <p className="text-xs leading-none text-muted-foreground">{userProfile.email}</p>
+            <p className="text-sm font-medium leading-none">{name}</p>
+            {user.email && <p className="text-xs leading-none text-muted-foreground">{user.email}</p>}
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
@@ -40,17 +64,17 @@ export function UserNav() {
               Profile
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem>
-            <Settings />
-            Settings
+          <DropdownMenuItem asChild>
+            <Link href="/settings">
+             <Settings />
+              Settings
+            </Link>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href="/login">
-            <LogOut />
-            Log out
-          </Link>
+        <DropdownMenuItem onClick={handleLogout}>
+          <LogOut />
+          Log out
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

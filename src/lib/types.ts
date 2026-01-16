@@ -1,20 +1,25 @@
-export type User = {
-  name: string;
+export type UserProfile = {
+  id: string;
+  firstName: string;
+  lastName: string;
   email: string;
-  avatarUrl: string;
+  phoneNumber?: string;
+  profilePictureUrl?: string;
+  userType: 'rider' | 'driver';
 };
 
 export type Ride = {
   id: string;
-  date: string;
-  pickup: string;
-  dropoff: string;
+  riderId: string;
+  driverId: string;
+  vehicleId: string;
+  pickupLocation: string;
+  dropoffLocation: string;
+  requestTime: string; // ISO 8601 format
+  startTime?: string;
+  endTime?: string;
+  status: 'requested' | 'accepted' | 'in progress' | 'completed' | 'cancelled';
   fare: number;
-  status: 'Completed' | 'Cancelled' | 'In Progress';
-  driver: {
-    name: string;
-    avatarUrl: string;
-  };
 };
 
 export type Product = {

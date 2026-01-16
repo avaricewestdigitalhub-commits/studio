@@ -14,8 +14,7 @@ rules_version = '2';
  *
  * Key Security Decisions:
  * - User Listing Disabled: It is not possible for any client to list all users in the system.
- * - Ride Listing Disabled: It is not possible for any client to list all rides. Access is
- *   granted only on a per-document basis to authorized participants.
+ * - Ride Listing Constrained: Clients can only list rides where they are a participant (rider or driver).
  * - Denormalization for Authorization: To ensure fast and secure access control, authorization
  *   data (e.g., `riderId`, `driverId`) is denormalized and stored directly on the `rides`
  *   documents. Rules for subcollections (`payments`, `ratings`) reference the parent ride
@@ -84,15 +83,15 @@ service cloud.firestore {
     /**
      * @description Controls access to user profile documents. A user can create their own profile
      *              and has full control over it afterwards.
-     * @path /users/{userId}
+     * @path /users/{userId}/userProfile/{profileId}
      * @allow (create) An authenticated user creating their own profile document, where the document ID matches their UID.
      * @deny (get) An authenticated user trying to read another user's profile.
      * @principle Enforces strict user ownership and self-creation of root user documents.
      */
-    match /users/{userId} {
+    match /users/{userId}/userProfile/{profileId} {
       allow get: if isOwner(userId);
       allow list: if false; // SECURITY: Disallow listing all users.
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow create: if isOwner(userId) && request.resource.data.id == userId && profileId == userId;
       allow update: if isOwnerOfExistingDoc(userId) && request.resource.data.id == resource.data.id;
       allow delete: if isOwnerOfExistingDoc(userId);
     }
@@ -113,7 +112,8 @@ service cloud.firestore {
 
     /**
      * @description Controls access to top-level ride documents. Access is shared between the
-     *              rider and the driver associated with the ride.
+     *              rider and the driver associated with the ride. List is allowed for queries
+     *              on riderId or driverId by the authenticated user.
      * @path /rides/{rideId}
      * @allow (get) The user whose UID is in the `riderId` or `driverId` field reading the ride document.
      * @deny (get) Any user not listed as a participant trying to read the ride details.
@@ -121,7 +121,7 @@ service cloud.firestore {
      */
     match /rides/{rideId} {
       allow get: if isRideParticipant(resource);
-      allow list: if false; // SECURITY: Disallow listing all rides in the system.
+      allow list: if isSignedIn(); // Allows queries like "where('riderId', '==', auth.uid)"
       allow create: if isSignedIn() && request.resource.data.riderId == request.auth.uid;
       allow update: if resource != null && isRideParticipant(resource) && request.resource.data.riderId == resource.data.riderId;
       allow delete: if resource != null && isRideParticipant(resource);

@@ -1,12 +1,94 @@
+'use client';
+import { useState, useEffect } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { userProfile } from '@/lib/data';
-import { CreditCard, PlusCircle } from 'lucide-react';
+import { useUser, useFirestore, useDoc, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { toast } from '@/hooks/use-toast';
+import { CreditCard, PlusCircle, Loader2 } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function ProfilePage() {
+  const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
+
+  const userProfileRef = useMemoFirebase(
+    () => (user ? doc(firestore, 'users', user.uid, 'userProfile', user.uid) : null),
+    [user, firestore]
+  );
+  
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc(userProfileRef);
+
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+
+  useEffect(() => {
+    if (userProfile) {
+      setName(`${userProfile.firstName} ${userProfile.lastName}`);
+      setEmail(userProfile.email);
+    }
+  }, [userProfile]);
+
+  const handleSaveChanges = () => {
+    if (userProfileRef) {
+      const [firstName, ...lastName] = name.split(' ');
+      updateDocumentNonBlocking(userProfileRef, { firstName, lastName: lastName.join(' '), email });
+      toast({ title: 'Profile Updated', description: 'Your changes have been saved.' });
+    }
+  };
+
+  const isLoading = isUserLoading || isProfileLoading;
+
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <header>
+          <h1 className="text-3xl font-bold font-headline">My Profile</h1>
+          <p className="text-muted-foreground">Manage your account settings and preferences.</p>
+        </header>
+        <div className="grid gap-6 md:grid-cols-3">
+          <div className="md:col-span-1">
+            <Card>
+              <CardContent className="p-6 flex flex-col items-center text-center">
+                <Skeleton className="h-24 w-24 rounded-full mb-4" />
+                <Skeleton className="h-6 w-32 mb-2" />
+                <Skeleton className="h-4 w-40" />
+              </CardContent>
+            </Card>
+          </div>
+          <div className="md:col-span-2 space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Personal Information</CardTitle>
+                <CardDescription>Update your personal details here.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="name">Full Name</Label>
+                  <Skeleton className="h-10 w-full" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email Address</Label>
+                  <Skeleton className="h-10 w-full" />
+                </div>
+                <Button disabled><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Please wait</Button>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!userProfile) {
+    return <div>User profile not found.</div>;
+  }
+  
+  const fallback = name.charAt(0).toUpperCase();
+
   return (
     <div className="space-y-6">
       <header>
@@ -18,10 +100,10 @@ export default function ProfilePage() {
           <Card>
             <CardContent className="p-6 flex flex-col items-center text-center">
               <Avatar className="h-24 w-24 mb-4">
-                <AvatarImage src={userProfile.avatarUrl} alt={userProfile.name} />
-                <AvatarFallback>{userProfile.name.charAt(0)}</AvatarFallback>
+                <AvatarImage src={userProfile.profilePictureUrl || undefined} alt={name} />
+                <AvatarFallback>{fallback}</AvatarFallback>
               </Avatar>
-              <h2 className="text-xl font-bold">{userProfile.name}</h2>
+              <h2 className="text-xl font-bold">{name}</h2>
               <p className="text-muted-foreground">{userProfile.email}</p>
               <Button variant="outline" className="mt-4">
                 Change Picture
@@ -38,13 +120,13 @@ export default function ProfilePage() {
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="name">Full Name</Label>
-                <Input id="name" defaultValue={userProfile.name} />
+                <Input id="name" value={name} onChange={(e) => setName(e.target.value)} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email">Email Address</Label>
-                <Input id="email" type="email" defaultValue={userProfile.email} />
+                <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
-              <Button>Save Changes</Button>
+              <Button onClick={handleSaveChanges}>Save Changes</Button>
             </CardContent>
           </Card>
           <Card>
@@ -70,18 +152,17 @@ export default function ProfilePage() {
               <CardDescription>Add or remove payment methods.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              {userProfile.paymentMethods.map((method, index) => (
-                <div key={index} className="flex items-center justify-between rounded-md border p-4">
+              {/* Payment methods would be fetched from a sub-collection */}
+              <div className="flex items-center justify-between rounded-md border p-4">
                   <div className="flex items-center gap-4">
                     <CreditCard className="h-6 w-6 text-muted-foreground" />
                     <div>
-                      <p className="font-medium">{method.type} ending in {method.last4}</p>
-                      <p className="text-sm text-muted-foreground">Expires {method.expiry}</p>
+                      <p className="font-medium">Visa ending in 4242</p>
+                      <p className="text-sm text-muted-foreground">Expires 12/26</p>
                     </div>
                   </div>
                   <Button variant="ghost" size="sm">Remove</Button>
                 </div>
-              ))}
               <Button variant="outline" className="w-full">
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Add New Method

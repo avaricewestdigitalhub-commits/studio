@@ -1,4 +1,7 @@
-import { rideHistory } from '@/lib/data';
+'use client';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
+import type { Ride as RideType } from '@/lib/types';
 import {
   Table,
   TableBody,
@@ -9,10 +12,21 @@ import {
 } from '@/components/ui/table';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
 
 export default function RidesPage() {
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const ridesQuery = useMemoFirebase(
+    () => (user ? query(collection(firestore, 'rides'), where('riderId', '==', user.uid)) : null),
+    [user, firestore]
+  );
+
+  const { data: rideHistory, isLoading } = useCollection<RideType>(ridesQuery);
+  
   return (
     <div className="space-y-6">
       <header>
@@ -30,36 +44,46 @@ export default function RidesPage() {
               <TableRow>
                 <TableHead>Date</TableHead>
                 <TableHead>Trip Details</TableHead>
-                <TableHead>Driver</TableHead>
+                <TableHead>Driver ID</TableHead>
                 <TableHead className="text-right">Fare</TableHead>
                 <TableHead className="text-center">Status</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rideHistory.map((ride) => (
+              {isLoading && (
+                Array.from({ length: 4 }).map((_, i) => (
+                  <TableRow key={i}>
+                    <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                    <TableCell>
+                      <Skeleton className="h-5 w-48 mb-2" />
+                      <Skeleton className="h-4 w-40" />
+                    </TableCell>
+                    <TableCell><Skeleton className="h-5 w-28" /></TableCell>
+                    <TableCell className="text-right"><Skeleton className="h-5 w-16 ml-auto" /></TableCell>
+                    <TableCell className="text-center"><Skeleton className="h-6 w-24 mx-auto" /></TableCell>
+                  </TableRow>
+                ))
+              )}
+              {!isLoading && rideHistory && rideHistory.map((ride) => (
                 <TableRow key={ride.id}>
-                  <TableCell className="font-medium">{ride.date}</TableCell>
-                  <TableCell>
-                    <div className="font-medium">{ride.pickup}</div>
-                    <div className="text-sm text-muted-foreground">to {ride.dropoff}</div>
+                  <TableCell className="font-medium">
+                    {ride.requestTime ? format(new Date(ride.requestTime), 'PP') : 'N/A'}
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-2">
-                      <Avatar className="h-8 w-8">
-                        <AvatarImage src={ride.driver.avatarUrl} alt={ride.driver.name} />
-                        <AvatarFallback>{ride.driver.name.charAt(0)}</AvatarFallback>
-                      </Avatar>
-                      <span>{ride.driver.name}</span>
-                    </div>
+                    <div className="font-medium">{ride.pickupLocation}</div>
+                    <div className="text-sm text-muted-foreground">to {ride.dropoffLocation}</div>
+                  </TableCell>
+                   <TableCell>
+                     <div className="font-mono text-sm">{ride.driverId}</div>
                   </TableCell>
                   <TableCell className="text-right font-medium">${ride.fare.toFixed(2)}</TableCell>
                   <TableCell className="text-center">
                     <Badge
                       variant="outline"
                       className={cn(
-                        ride.status === 'Completed' && 'border-green-500 text-green-500',
-                        ride.status === 'Cancelled' && 'border-red-500 text-red-500',
-                        ride.status === 'In Progress' && 'border-blue-500 text-blue-500'
+                        ride.status === 'completed' && 'border-green-500 text-green-500',
+                        ride.status === 'cancelled' && 'border-red-500 text-red-500',
+                        ride.status === 'in progress' && 'border-blue-500 text-blue-500'
                       )}
                     >
                       {ride.status}
@@ -67,6 +91,13 @@ export default function RidesPage() {
                   </TableCell>
                 </TableRow>
               ))}
+               {!isLoading && (!rideHistory || rideHistory.length === 0) && (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center h-24">
+                    You have no ride history.
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>
