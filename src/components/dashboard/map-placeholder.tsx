@@ -29,8 +29,8 @@ export function MapPlaceholder() {
   const firestore = useFirestore();
   
   const userProfilesQuery = useMemoFirebase(
-    () => (firestore ? query(collectionGroup(firestore, 'userProfile'), where('userType', 'in', ['driver', 'agent'])) : null),
-    [firestore]
+    () => (user && firestore ? query(collectionGroup(firestore, 'userProfile'), where('userType', 'in', ['driver', 'agent'])) : null),
+    [user, firestore]
   );
   const { data: users, isLoading: areProfilesLoading } = useCollection<UserProfile>(userProfilesQuery);
 
