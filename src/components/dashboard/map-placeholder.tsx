@@ -1,7 +1,6 @@
 'use client';
 import Image from 'next/image';
 import Link from 'next/link';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useCollection, useFirestore, useMemoFirebase, useUser } from '@/firebase';
 import { collectionGroup } from 'firebase/firestore';
@@ -9,9 +8,8 @@ import type { UserProfile } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Skeleton } from '../ui/skeleton';
 
-const mapImage = PlaceHolderImages.find(p => p.id === 'map-background');
-const mapImageUrl = mapImage?.imageUrl || '';
-const mapImageHint = mapImage?.imageHint || 'city map';
+const mapImageUrl = "https://images.unsplash.com/photo-1596495758197-2a1e051352c3?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D";
+const mapImageHint = "Nyeri Kenya";
 
 // Static positions for users on the map.
 // In a real app, this would come from live location data.
