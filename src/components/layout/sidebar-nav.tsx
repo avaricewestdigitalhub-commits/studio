@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, List, ShoppingBag, SteeringWheel, User, Cog } from 'lucide-react';
+import { Home, List, ShoppingBag, Car, User, Cog } from 'lucide-react';
 
 import {
   SidebarMenu,
@@ -12,7 +12,7 @@ import {
 const links = [
   { href: '/', label: 'Dashboard', icon: Home },
   { href: '/rides', label: 'My Rides', icon: List },
-  { href: '/driver', label: 'Driver Mode', icon: SteeringWheel },
+  { href: '/driver', label: 'Driver Mode', icon: Car },
   { href: '/marketplace', label: 'Marketplace', icon: ShoppingBag },
 ];
 
