@@ -39,11 +39,15 @@ export default function LoginPage() {
       });
       return;
     }
-    initiateEmailSignIn(auth, email, password);
+    if (auth) {
+      initiateEmailSignIn(auth, email, password);
+    }
   };
 
   const handleGoogleLogin = () => {
-    initiateGoogleSignIn(auth);
+    if (auth) {
+      initiateGoogleSignIn(auth);
+    }
   };
   
   if (isUserLoading || (!isUserLoading && user)) {

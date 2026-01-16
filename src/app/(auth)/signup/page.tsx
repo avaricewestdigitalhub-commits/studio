@@ -40,11 +40,15 @@ export default function SignupPage() {
       });
       return;
     }
-    initiateEmailSignUp(auth, email, password, fullName);
+    if (auth) {
+      initiateEmailSignUp(auth, email, password, fullName);
+    }
   };
   
   const handleGoogleSignup = () => {
-    initiateGoogleSignIn(auth);
+    if (auth) {
+      initiateGoogleSignIn(auth);
+    }
   };
 
   if (isUserLoading || (!isUserLoading && user)) {
