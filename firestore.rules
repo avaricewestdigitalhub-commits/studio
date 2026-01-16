@@ -5,7 +5,8 @@ rules_version = '2';
  * (profiles, vehicles) is protected by a strict user-ownership model, ensuring a user can only
  * access their own information. Shared data (rides and their subcollections like payments
  * and ratings) uses a collaborative access model, where access is granted only to the specific
- * participants (rider and driver) of that ride.
+ * participants (rider and driver) of that ride. Marketplace data (vendors, products) has
+ * public read access, but write access is restricted to authenticated vendors.
  *
  * Data Structure: User data is logically nested under a top-level `/users` collection,
  * organized by user ID (`/users/{userId}`). This creates a clear boundary for private data.
@@ -57,6 +58,13 @@ service cloud.firestore {
     function getRideDoc(rideId) {
       return get(/databases/$(database)/documents/rides/$(rideId));
     }
+    
+    /**
+     * Checks if the current user is a registered vendor.
+     */
+    function isVendor() {
+      return isSignedIn() && exists(/databases/$(database)/documents/vendors/$(request.auth.uid));
+    }
 
     /**
      * Checks if the authenticated user is either the rider or the driver on a given ride document.
@@ -84,9 +92,6 @@ service cloud.firestore {
      * @description Controls access to user profile documents. A user can create their own profile
      *              and has full control over it afterwards.
      * @path /users/{userId}/userProfile/{profileId}
-     * @allow (create) An authenticated user creating their own profile document, where the document ID matches their UID.
-     * @deny (get) An authenticated user trying to read another user's profile.
-     * @principle Enforces strict user ownership and self-creation of root user documents.
      */
     match /users/{userId}/userProfile/{profileId} {
       allow get: if isOwner(userId);
@@ -99,9 +104,6 @@ service cloud.firestore {
     /**
      * @description Manages vehicles for drivers. Only the owning user (driver) can manage their list of vehicles.
      * @path /users/{userId}/vehicles/{vehicleId}
-     * @allow (create) An authenticated user (auth.uid == userId) adding a new vehicle to their own subcollection.
-     * @deny (list) User 'A' trying to list vehicles belonging to User 'B'.
-     * @principle Restricts access to a user's own data tree using path-based ownership.
      */
     match /users/{userId}/vehicles/{vehicleId} {
       allow get, list: if isOwner(userId);
@@ -115,9 +117,6 @@ service cloud.firestore {
      *              rider and the driver associated with the ride. List is allowed for queries
      *              on riderId or driverId by the authenticated user.
      * @path /rides/{rideId}
-     * @allow (get) The user whose UID is in the `riderId` or `driverId` field reading the ride document.
-     * @deny (get) Any user not listed as a participant trying to read the ride details.
-     * @principle Implements a shared access model based on denormalized participant IDs on the document.
      */
     match /rides/{rideId} {
       allow get: if isRideParticipant(resource);
@@ -130,9 +129,6 @@ service cloud.firestore {
     /**
      * @description Manages payment records for a ride. Access is inherited from the parent ride document.
      * @path /rides/{rideId}/payments/{paymentId}
-     * @allow (list) The rider or driver of the parent ride listing all payments for that ride.
-     * @deny (create) A user trying to create a payment for a ride they did not participate in.
-     * @principle Secures a subcollection by checking for membership in the parent document.
      */
     match /rides/{rideId}/payments/{paymentId} {
       allow get, list: if isParticipantOfParentRide(rideId);
@@ -145,15 +141,35 @@ service cloud.firestore {
      * @description Manages rating records for a ride. Access is inherited from the parent ride document.
      *              Only a participant can create a rating.
      * @path /rides/{rideId}/ratings/{ratingId}
-     * @allow (create) The rider or driver of the ride creating a rating, where `raterId` matches their UID.
-     * @deny (create) A ride participant creating a rating where the `raterId` is for another user.
-     * @principle Secures a subcollection via the parent document and validates creator identity on write.
      */
     match /rides/{rideId}/ratings/{ratingId} {
       allow get, list: if isParticipantOfParentRide(rideId);
       allow create: if isParticipantOfParentRide(rideId) && request.resource.data.rideId == rideId && request.resource.data.raterId == request.auth.uid;
       allow update: if resource != null && isParticipantOfParentRide(rideId) && request.resource.data.rideId == resource.data.rideId && request.resource.data.raterId == resource.data.raterId;
       allow delete: if resource != null && isParticipantOfParentRide(rideId);
+    }
+    
+    /**
+     * @description Publicly readable vendor profiles. Only the vendor can create, update, or delete their own profile.
+     * @path /vendors/{vendorId}
+     */
+    match /vendors/{vendorId} {
+      allow get, list: if true;
+      allow create: if isOwner(vendorId) && request.resource.data.userId == vendorId;
+      allow update: if isOwnerOfExistingDoc(vendorId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isOwnerOfExistingDoc(vendorId);
+    }
+    
+    /**
+     * @description Publicly readable product listings. Only registered vendors can create products, and they
+     *              can only manage their own product listings.
+     * @path /products/{productId}
+     */
+    match /products/{productId} {
+      allow get, list: if true;
+      allow create: if isVendor() && request.resource.data.vendorId == request.auth.uid;
+      allow update: if resource != null && isOwner(resource.data.vendorId) && request.resource.data.vendorId == resource.data.vendorId;
+      allow delete: if resource != null && isOwner(resource.data.vendorId);
     }
   }
 }

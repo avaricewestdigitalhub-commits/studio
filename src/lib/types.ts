@@ -5,7 +5,7 @@ export type UserProfile = {
   email: string;
   phoneNumber?: string;
   profilePictureUrl?: string;
-  userType: 'rider' | 'driver';
+  userType: 'rider' | 'driver' | 'vendor';
 };
 
 export type Ride = {
@@ -24,9 +24,18 @@ export type Ride = {
 
 export type Product = {
   id: string;
+  vendorId: string;
+  vendorName: string;
   name: string;
   description: string;
   price: number;
   imageUrl: string;
   imageHint: string;
+};
+
+export type Vendor = {
+  id: string;
+  userId: string;
+  storeName: string;
+  storeDescription: string;
 };
