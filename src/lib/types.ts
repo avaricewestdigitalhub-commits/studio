@@ -7,6 +7,7 @@ export type UserProfile = {
   profilePictureUrl?: string;
   userType: 'rider' | 'driver';
   isVerified?: boolean;
+  isSponsored?: boolean;
   earnings?: number;
 };
 

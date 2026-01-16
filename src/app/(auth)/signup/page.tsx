@@ -39,6 +39,7 @@ export default function SignupPage() {
         profilePictureUrl: '',
         earnings: 0,
         isVerified: false,
+        isSponsored: false,
       };
       const userDocRef = doc(firestore, 'users', user.uid, 'userProfile', user.uid);
       setDocumentNonBlocking(userDocRef, userProfile, { merge: true });

@@ -127,8 +127,8 @@ service cloud.firestore {
       allow get: if isSignedIn();
       allow list: if isSignedIn(); // Allow signed-in users to list profiles for the map feature.
       allow create: if isOwner(userId) && request.resource.data.id == userId && profileId == userId
-                      && request.resource.data.isVerified == false && request.resource.data.earnings == 0;
-      allow update: if (isOwnerOfExistingDoc(userId) && request.resource.data.id == resource.data.id && request.resource.data.isVerified == resource.data.isVerified) ||
+                      && request.resource.data.isVerified == false && request.resource.data.earnings == 0 && request.resource.data.isSponsored == false;
+      allow update: if (isOwnerOfExistingDoc(userId) && request.resource.data.id == resource.data.id && request.resource.data.isVerified == resource.data.isVerified && request.resource.data.isSponsored == resource.data.isSponsored) ||
       (request.resource.data.userType == 'driver' && resource.data.userType == 'rider' && isOwner(userId));
       allow delete: if isOwnerOfExistingDoc(userId);
     }

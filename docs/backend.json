@@ -41,6 +41,10 @@
           "type": "boolean",
           "description": "Indicates if a driver is verified by an admin. Defaults to false."
         },
+        "isSponsored": {
+          "type": "boolean",
+          "description": "Indicates if the user's portal is sponsored. Defaults to false."
+        },
         "earnings": {
           "type": "number",
           "description": "The total earnings for a driver. Acts as their wallet balance."
