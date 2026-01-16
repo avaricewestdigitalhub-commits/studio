@@ -42,3 +42,19 @@ export type Message = {
   text: string;
   timestamp: any; // Firestore Timestamp
 };
+
+export type Vendor = {
+  id: string;
+  ownerId: string;
+  name: string;
+  description: string;
+};
+
+export type Product = {
+  id: string;
+  vendorId: string;
+  name: string;
+  description: string;
+  price: number;
+  imageUrl?: string;
+};

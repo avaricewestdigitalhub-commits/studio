@@ -85,6 +85,15 @@ service cloud.firestore {
       return rideDoc != null && isRideParticipant(rideDoc);
     }
     
+    function getVendorDoc(vendorId) {
+      return get(/databases/$(database)/documents/vendors/$(vendorId));
+    }
+
+    function isVendorOwner(vendorId, userId) {
+      let vendorDoc = getVendorDoc(vendorId);
+      return vendorDoc != null && vendorDoc.data.ownerId == userId;
+    }
+
     /**
      * Checks if the incoming data only modifies fields that the user is allowed to change.
      * Prevents users from elevating privileges or changing immutable data.
@@ -184,6 +193,30 @@ service cloud.firestore {
       allow create: if isParticipantOfParentRide(rideId) && request.resource.data.rideId == rideId && request.resource.data.raterId == request.auth.uid;
       allow update: if resource != null && isParticipantOfParentRide(rideId) && request.resource.data.rideId == resource.data.rideId && request.resource.data.raterId == resource.data.raterId;
       allow delete: if resource != null && isParticipantOfParentRide(rideId);
+    }
+
+    /**
+     * @description Controls access to vendor/store documents. A user can create their
+     *              own store, and has full control over it afterwards.
+     * @path /vendors/{vendorId}
+     */
+    match /vendors/{vendorId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isSignedIn() && resource.data.ownerId == request.auth.uid && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    /**
+     * @description Controls access to product documents. Only the owner of the parent
+     *              vendor can manage products. Anyone can view them.
+     * @path /products/{productId}
+     */
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isVendorOwner(request.resource.data.vendorId, request.auth.uid);
+      allow update: if isSignedIn() && isVendorOwner(resource.data.vendorId, request.auth.uid) && request.resource.data.vendorId == resource.data.vendorId;
+      allow delete: if isSignedIn() && isVendorOwner(resource.data.vendorId, request.auth.uid);
     }
   }
 }

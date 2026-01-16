@@ -289,6 +289,72 @@
         "text",
         "timestamp"
       ]
+    },
+    "Vendor": {
+      "title": "Vendor",
+      "type": "object",
+      "description": "Represents a vendor's store in the marketplace.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Vendor."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "The user ID of the vendor's owner."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the vendor's store."
+        },
+        "description": {
+          "type": "string",
+          "description": "A short description of the vendor's store."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name"
+      ]
+    },
+    "Product": {
+      "title": "Product",
+      "type": "object",
+      "description": "Represents a product sold by a vendor.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Product."
+        },
+        "vendorId": {
+          "type": "string",
+          "description": "Reference to the Vendor."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the product."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the product."
+        },
+        "price": {
+          "type": "number",
+          "description": "The price of the product."
+        },
+        "imageUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL of the product image."
+        }
+      },
+      "required": [
+        "id",
+        "vendorId",
+        "name",
+        "price"
+      ]
     }
   },
   "auth": {
@@ -407,6 +473,38 @@
             {
               "name": "ratingId",
               "description": "The unique identifier of the rating."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/vendors/{vendorId}",
+        "definition": {
+          "entityName": "Vendor",
+          "schema": {
+            "$ref": "#/backend/entities/Vendor"
+          },
+          "description": "Stores vendor information. Only the owner can manage their store.",
+          "params": [
+            {
+              "name": "vendorId",
+              "description": "The unique identifier of the vendor."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/products/{productId}",
+        "definition": {
+          "entityName": "Product",
+          "schema": {
+            "$ref": "#/backend/entities/Product"
+          },
+          "description": "Stores all products available in the marketplace.",
+          "params": [
+            {
+              "name": "productId",
+              "description": "The unique identifier of the product."
             }
           ]
         }

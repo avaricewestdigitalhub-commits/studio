@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, List, TrendingUp, User, Cog, Car } from 'lucide-react';
+import { Home, List, TrendingUp, User, Cog, Car, Store, Briefcase } from 'lucide-react';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import type { UserProfile } from '@/lib/types';
@@ -17,6 +17,7 @@ const links = [
   { href: '/', label: 'Dashboard', icon: Home },
   { href: '/rides', label: 'My Rides', icon: List },
   { href: '/driver', label: 'Driver Mode', icon: TrendingUp },
+  { href: '/marketplace', label: 'Marketplace', icon: Store },
 ];
 
 const bottomLinks = [
@@ -71,6 +72,18 @@ export function SidebarNav() {
                 </SidebarMenuButton>
               </SidebarMenuItem>
            )}
+            <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === '/become-vendor'}
+                  tooltip="Become a Vendor"
+                >
+                  <Link href="/become-vendor">
+                    <Briefcase />
+                    <span>Become a Vendor</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
         </SidebarMenu>
       </div>
       <div className="mb-4">

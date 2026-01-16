@@ -4,7 +4,7 @@ import { RideBooking } from '@/components/dashboard/ride-booking';
 import { MapPlaceholder } from '@/components/dashboard/map-placeholder';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { List, TrendingUp } from 'lucide-react';
+import { List, TrendingUp, Store, Briefcase } from 'lucide-react';
 import Link from 'next/link';
 
 export default function DashboardPage() {
@@ -30,7 +30,7 @@ export default function DashboardPage() {
                         <CardTitle>Quick Actions</CardTitle>
                         <CardDescription>Navigate to key areas of the app.</CardDescription>
                     </CardHeader>
-                    <CardContent className="grid gap-4 md:grid-cols-2">
+                    <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                          <Link href="/rides" passHref>
                             <Card className="hover:bg-muted/50 transition-colors h-full flex flex-col justify-center items-center p-6 text-center">
                                 <List className="h-12 w-12 text-primary mb-4" />
@@ -43,6 +43,20 @@ export default function DashboardPage() {
                                 <TrendingUp className="h-12 w-12 text-primary mb-4" />
                                 <h3 className="text-lg font-semibold">Driver Mode</h3>
                                 <p className="text-sm text-muted-foreground">Manage rides and earnings.</p>
+                            </Card>
+                        </Link>
+                        <Link href="/marketplace" passHref>
+                             <Card className="hover:bg-muted/50 transition-colors h-full flex flex-col justify-center items-center p-6 text-center">
+                                <Store className="h-12 w-12 text-primary mb-4" />
+                                <h3 className="text-lg font-semibold">Marketplace</h3>
+                                <p className="text-sm text-muted-foreground">Browse products from vendors.</p>
+                            </Card>
+                        </Link>
+                        <Link href="/vendor" passHref>
+                             <Card className="hover:bg-muted/50 transition-colors h-full flex flex-col justify-center items-center p-6 text-center">
+                                <Briefcase className="h-12 w-12 text-primary mb-4" />
+                                <h3 className="text-lg font-semibold">Vendor Portal</h3>
+                                <p className="text-sm text-muted-foreground">Manage your store and products.</p>
                             </Card>
                         </Link>
                     </CardContent>
