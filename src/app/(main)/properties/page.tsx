@@ -1,17 +1,21 @@
 'use client';
 
 import Image from 'next/image';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
-import type { Property } from '@/lib/types';
+import { useState } from 'react';
+import { useCollection, useFirestore, useMemoFirebase, useUser, updateDocumentNonBlocking } from '@/firebase';
+import { collection, query, orderBy, getDoc, doc } from 'firebase/firestore';
+import type { Property, UserProfile } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { DollarSign, MapPin } from 'lucide-react';
+import { DollarSign, MapPin, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { toast } from '@/hooks/use-toast';
 
 export default function PropertiesPage() {
   const firestore = useFirestore();
+  const { user } = useUser();
+  const [loadingPropertyId, setLoadingPropertyId] = useState<string | null>(null);
 
   const propertiesQuery = useMemoFirebase(
     () => (firestore ? query(collection(firestore, 'properties'), orderBy('title')) : null),
@@ -19,6 +23,63 @@ export default function PropertiesPage() {
   );
 
   const { data: properties, isLoading } = useCollection<Property>(propertiesQuery);
+
+  const handlePurchase = async (property: Property) => {
+    if (!user || !firestore) {
+      toast({
+        variant: 'destructive',
+        title: 'Please log in',
+        description: 'You need to be logged in to interact with properties.',
+      });
+      return;
+    }
+     if (property.agentId === user.uid) {
+      toast({
+        variant: 'destructive',
+        title: 'Cannot Purchase Own Property',
+        description: 'You cannot purchase a property you have listed.',
+      });
+      return;
+    }
+
+    setLoadingPropertyId(property.id);
+
+    try {
+      // 1. Get the agent's profile document
+      const agentProfileRef = doc(firestore, 'users', property.agentId, 'userProfile', property.agentId);
+      const agentSnap = await getDoc(agentProfileRef);
+
+      if (!agentSnap.exists()) {
+        throw new Error('Agent profile not found');
+      }
+
+      const agentProfile = agentSnap.data() as UserProfile;
+
+      // 2. Calculate agent's commission (90% of price)
+      const commission = property.price * 0.90;
+      const newTotalEarnings = (agentProfile.earnings || 0) + commission;
+
+      // 3. Update agent's earnings (non-blocking)
+      updateDocumentNonBlocking(agentProfileRef, { 
+        earnings: newTotalEarnings 
+      });
+
+      // 4. Show success toast
+      toast({
+        title: 'Purchase Successful!',
+        description: `The agent has been notified and paid $${commission.toFixed(2)}.`,
+      });
+    } catch (error) {
+       console.error("Purchase failed:", error);
+       toast({
+        variant: 'destructive',
+        title: 'Something went wrong',
+        description: 'Could not complete your purchase. Please try again.',
+      });
+    } finally {
+        setLoadingPropertyId(null);
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -75,7 +136,9 @@ export default function PropertiesPage() {
                   <span>{property.price.toLocaleString('en-US', { maximumFractionDigits: 0 })}</span>
                    {property.status === 'For Rent' && <span className="text-sm font-normal text-muted-foreground">/month</span>}
                 </div>
-                <Button>Contact Agent</Button>
+                <Button onClick={() => handlePurchase(property)} disabled={loadingPropertyId === property.id}>
+                    {loadingPropertyId === property.id ? <Loader2 className="animate-spin" /> : 'Purchase Property'}
+                </Button>
               </CardFooter>
             </Card>
           ))}

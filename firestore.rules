@@ -136,8 +136,33 @@ service cloud.firestore {
       allow list: if isSignedIn(); // Allow signed-in users to list profiles for the map feature.
       allow create: if isOwner(userId) && request.resource.data.id == userId && profileId == userId
                       && request.resource.data.isVerified == false && request.resource.data.earnings == 0 && request.resource.data.isSponsored == false;
-      allow update: if (isOwnerOfExistingDoc(userId) && request.resource.data.id == resource.data.id && request.resource.data.isVerified == resource.data.isVerified && request.resource.data.isSponsored == resource.data.isSponsored) ||
-      (request.resource.data.userType == 'driver' && resource.data.userType == 'rider' && isOwner(userId));
+      allow update: if
+        // Profile self-update, protecting sensitive fields
+        (isOwner(userId) &&
+          request.resource.data.id == resource.data.id &&
+          request.resource.data.userType == resource.data.userType &&
+          request.resource.data.isVerified == resource.data.isVerified &&
+          request.resource.data.isSponsored == resource.data.isSponsored &&
+          request.resource.data.earnings == resource.data.earnings
+        ) ||
+        // Rider becoming a driver or agent
+        (isOwner(userId) &&
+          resource.data.userType == 'rider' &&
+          (request.resource.data.userType == 'driver' || request.resource.data.userType == 'agent') &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['userType'])
+        ) ||
+        // Earnings update for driver/agent (from ride/property sale)
+        (
+          (resource.data.userType == 'driver' || resource.data.userType == 'agent') &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['earnings']) &&
+          request.resource.data.earnings > resource.data.earnings
+        ) ||
+        // Earnings withdrawal for driver/agent
+        (isOwner(userId) &&
+          (resource.data.userType == 'driver' || resource.data.userType == 'agent') &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['earnings']) &&
+          request.resource.data.earnings == 0
+        );
       allow delete: if isOwnerOfExistingDoc(userId);
     }
 
@@ -245,7 +270,8 @@ service cloud.firestore {
      */
     match /properties/{propertyId} {
       allow read: if true;
-      allow write: if isSignedIn() && isSponsoredAgent(request.auth.uid);
+      allow create: if isSignedIn() && isSponsoredAgent(request.resource.data.agentId);
+      allow update, delete: if isSignedIn() && isSponsoredAgent(resource.data.agentId);
     }
   }
 }

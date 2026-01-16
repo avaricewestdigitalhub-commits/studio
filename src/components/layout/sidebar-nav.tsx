@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, List, TrendingUp, User, Cog, Car, Store, Briefcase, Star, Building2 } from 'lucide-react';
+import { Home, List, TrendingUp, User, Cog, Car, Store, Briefcase, Star, Building2, UserPlus } from 'lucide-react';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import type { UserProfile } from '@/lib/types';
@@ -39,8 +39,6 @@ export function SidebarNav() {
   
   const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
 
-  const isDriver = userProfile?.userType === 'driver';
-
   return (
     <div className="flex h-full flex-col">
       <div className="flex-1">
@@ -60,7 +58,8 @@ export function SidebarNav() {
             </SidebarMenuItem>
           ))}
            {isProfileLoading && <Skeleton className="h-8 w-full" />}
-           {!isProfileLoading && user && !isDriver && (
+           {!isProfileLoading && userProfile?.userType === 'rider' && (
+             <>
               <SidebarMenuItem>
                 <SidebarMenuButton
                   asChild
@@ -73,6 +72,19 @@ export function SidebarNav() {
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === '/become-agent'}
+                  tooltip="Become an Agent"
+                >
+                  <Link href="/become-agent">
+                    <UserPlus />
+                    <span>Become an Agent</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </>
            )}
             <SidebarMenuItem>
                 <SidebarMenuButton
