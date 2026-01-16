@@ -7,6 +7,7 @@ import { collectionGroup, query, where } from 'firebase/firestore';
 import type { UserProfile } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Skeleton } from '../ui/skeleton';
+import { Users } from 'lucide-react';
 
 const mapImageUrl = "https://upload.wikimedia.org/wikipedia/commons/2/29/Nyeri_CBD.jpg";
 const mapImageHint = "Nyeri Kenya";
@@ -35,6 +36,7 @@ export function MapPlaceholder() {
   const { data: users, isLoading: areProfilesLoading } = useCollection<UserProfile>(userProfilesQuery);
 
   const isLoading = isUserLoading || areProfilesLoading;
+  const noUsersAvailable = !isLoading && (!users || users.length === 0);
 
   return (
     <div className="relative h-full w-full overflow-hidden rounded-lg shadow-lg border">
@@ -46,6 +48,15 @@ export function MapPlaceholder() {
         data-ai-hint={mapImageHint}
       />
       <div className="absolute inset-0 bg-black/10" />
+      
+      {noUsersAvailable && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 text-background p-4 text-center">
+            <Users className="h-12 w-12 mb-4" />
+            <h2 className="text-xl font-bold">Waiting for drivers & agents...</h2>
+            <p className="text-background/80">They will appear on the map once they are online.</p>
+        </div>
+      )}
+
       <TooltipProvider>
         {isLoading &&
           userPositions.map((pos, i) => (
