@@ -8,10 +8,13 @@ import Link from 'next/link';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import type { UserProfile } from '@/lib/types';
+import { useState, useEffect } from 'react';
+import { ThemeSelectionDialog } from '@/components/dashboard/theme-selection-dialog';
 
 export default function DashboardPage() {
     const { user } = useUser();
     const firestore = useFirestore();
+    const [showThemeDialog, setShowThemeDialog] = useState(false);
 
     const userProfileRef = useMemoFirebase(
         () => (user ? doc(firestore, 'users', user.uid, 'userProfile', user.uid) : null),
@@ -20,12 +23,36 @@ export default function DashboardPage() {
 
     const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
 
+    const applyTheme = (theme: string) => {
+        document.documentElement.classList.remove('dark', 'blue', 'gold');
+        if (theme !== 'light') {
+            document.documentElement.classList.add(theme);
+        }
+        localStorage.setItem('theme', theme);
+    };
+
+    useEffect(() => {
+        if (userProfile) { // if profile is loaded
+            if (!userProfile.theme) { // if theme is not set in profile
+                setShowThemeDialog(true); // show dialog
+            } else { // theme IS set in profile
+                // Ensure local storage and document class match profile theme
+                const localTheme = localStorage.getItem('theme');
+                if (localTheme !== userProfile.theme) {
+                    applyTheme(userProfile.theme);
+                }
+            }
+        }
+    }, [userProfile]);
+
+
     const welcomeMessage = isProfileLoading || !userProfile 
         ? 'Book a ride and see available drivers.' 
         : `Welcome, ${userProfile.firstName}! Book a ride and see available drivers.`;
 
     return (
         <div className="flex flex-col h-full">
+            <ThemeSelectionDialog open={showThemeDialog} onOpenChange={setShowThemeDialog} />
             <header className="pb-6">
                 <h1 className="text-3xl font-bold font-headline">Dashboard</h1>
                 <p className="text-muted-foreground">{welcomeMessage}</p>
@@ -81,3 +108,4 @@ export default function DashboardPage() {
         </div>
     );
 }
+    

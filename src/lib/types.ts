@@ -9,6 +9,7 @@ export type UserProfile = {
   isVerified?: boolean;
   isSponsored?: boolean;
   earnings?: number;
+  theme?: string;
 };
 
 export type Ride = {
@@ -60,3 +61,5 @@ export type Product = {
   price: number;
   imageUrl?: string;
 };
+
+    
