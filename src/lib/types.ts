@@ -5,7 +5,7 @@ export type UserProfile = {
   email: string;
   phoneNumber?: string;
   profilePictureUrl?: string;
-  userType: 'rider' | 'driver';
+  userType: 'rider' | 'driver' | 'agent';
   isVerified?: boolean;
   isSponsored?: boolean;
   earnings?: number;
@@ -62,4 +62,13 @@ export type Product = {
   imageUrl?: string;
 };
 
-    
+export type Property = {
+  id: string;
+  agentId: string;
+  title: string;
+  description: string;
+  price: number;
+  status: 'For Sale' | 'For Rent';
+  location: string;
+  imageUrl: string;
+};

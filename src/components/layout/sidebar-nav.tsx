@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, List, TrendingUp, User, Cog, Car, Store, Briefcase, Star } from 'lucide-react';
+import { Home, List, TrendingUp, User, Cog, Car, Store, Briefcase, Star, Building2 } from 'lucide-react';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import type { UserProfile } from '@/lib/types';
@@ -18,6 +18,7 @@ const links = [
   { href: '/rides', label: 'My Rides', icon: List },
   { href: '/driver', label: 'Driver Mode', icon: TrendingUp },
   { href: '/marketplace', label: 'Marketplace', icon: Store },
+  { href: '/properties', label: 'Properties', icon: Building2 },
   { href: '/sponsored', label: 'Sponsored', icon: Star },
 ];
 

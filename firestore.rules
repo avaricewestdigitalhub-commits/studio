@@ -112,6 +112,14 @@ service cloud.firestore {
               requestData.description == existingData.description &&
               requestData.earnings > existingData.earnings;
     }
+    
+    /**
+     * Checks if the user is a sponsored agent.
+     */
+    function isSponsoredAgent(userId) {
+      let userProfile = get(/databases/$(database)/documents/users/$(userId)/userProfile/$(userId));
+      return userProfile != null && userProfile.data.userType == 'agent' && userProfile.data.isSponsored == true;
+    }
 
     // ------------------------------------------------------------------------
     // Collection Rules
@@ -228,6 +236,16 @@ service cloud.firestore {
       allow create: if isSignedIn() && isVendorOwner(request.resource.data.vendorId, request.auth.uid);
       allow update: if isSignedIn() && isVendorOwner(resource.data.vendorId, request.auth.uid) && request.resource.data.vendorId == resource.data.vendorId;
       allow delete: if isSignedIn() && isVendorOwner(resource.data.vendorId, request.auth.uid);
+    }
+    
+    /**
+     * @description Controls access to property listings. Anyone can view properties,
+     *              but only sponsored agents can create, update, or delete them.
+     * @path /properties/{propertyId}
+     */
+    match /properties/{propertyId} {
+      allow read: if true;
+      allow write: if isSignedIn() && isSponsoredAgent(request.auth.uid);
     }
   }
 }
