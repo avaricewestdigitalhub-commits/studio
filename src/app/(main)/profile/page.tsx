@@ -10,10 +10,21 @@ import { doc } from 'firebase/firestore';
 import { toast } from '@/hooks/use-toast';
 import { CreditCard, PlusCircle, Loader2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from "@/components/ui/dialog"
 
 export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
+  const [isSaving, setIsSaving] = useState(false);
 
   const userProfileRef = useMemoFirebase(
     () => (user ? doc(firestore, 'users', user.uid, 'userProfile', user.uid) : null),
@@ -24,21 +35,35 @@ export default function ProfilePage() {
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [profilePictureUrl, setProfilePictureUrl] = useState('');
+  const [isUrlDialogOpen, setIsUrlDialogOpen] = useState(false);
+
 
   useEffect(() => {
     if (userProfile) {
       setName(`${userProfile.firstName} ${userProfile.lastName}`);
       setEmail(userProfile.email);
+      setProfilePictureUrl(userProfile.profilePictureUrl || '');
     }
   }, [userProfile]);
 
   const handleSaveChanges = () => {
     if (userProfileRef) {
+      setIsSaving(true);
       const [firstName, ...lastName] = name.split(' ');
       updateDocumentNonBlocking(userProfileRef, { firstName, lastName: lastName.join(' '), email });
       toast({ title: 'Profile Updated', description: 'Your changes have been saved.' });
+      setIsSaving(false);
     }
   };
+
+  const handlePictureSave = () => {
+    if (userProfileRef) {
+        updateDocumentNonBlocking(userProfileRef, { profilePictureUrl });
+        toast({ title: 'Profile Picture Updated', description: 'Your new picture has been saved.' });
+        setIsUrlDialogOpen(false);
+    }
+  }
 
   const isLoading = isUserLoading || isProfileLoading;
 
@@ -87,7 +112,7 @@ export default function ProfilePage() {
     return <div>User profile not found.</div>;
   }
   
-  const fallback = name.charAt(0).toUpperCase();
+  const fallback = name ? name.charAt(0).toUpperCase() : '';
 
   return (
     <div className="space-y-6">
@@ -105,9 +130,41 @@ export default function ProfilePage() {
               </Avatar>
               <h2 className="text-xl font-bold">{name}</h2>
               <p className="text-muted-foreground">{userProfile.email}</p>
-              <Button variant="outline" className="mt-4">
-                Change Picture
-              </Button>
+              <Dialog open={isUrlDialogOpen} onOpenChange={setIsUrlDialogOpen}>
+                <DialogTrigger asChild>
+                    <Button variant="outline" className="mt-4">
+                        Change Picture
+                    </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[425px]">
+                    <DialogHeader>
+                    <DialogTitle>Change Profile Picture</DialogTitle>
+                    <DialogDescription>
+                        Paste an image URL below. Make sure it's a direct link to an image file.
+                    </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="imageUrl" className="text-right">
+                                Image URL
+                            </Label>
+                            <Input
+                            id="imageUrl"
+                            value={profilePictureUrl}
+                            onChange={(e) => setProfilePictureUrl(e.target.value)}
+                            className="col-span-3"
+                            placeholder="https://example.com/image.png"
+                            />
+                        </div>
+                    </div>
+                    <DialogFooter>
+                    <DialogClose asChild>
+                        <Button variant="outline">Cancel</Button>
+                    </DialogClose>
+                    <Button onClick={handlePictureSave}>Save</Button>
+                    </DialogFooter>
+                </DialogContent>
+              </Dialog>
             </CardContent>
           </Card>
         </div>
@@ -126,7 +183,10 @@ export default function ProfilePage() {
                 <Label htmlFor="email">Email Address</Label>
                 <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
-              <Button onClick={handleSaveChanges}>Save Changes</Button>
+              <Button onClick={handleSaveChanges} disabled={isSaving}>
+                {isSaving ? <Loader2 className="animate-spin mr-2" /> : null}
+                Save Changes
+              </Button>
             </CardContent>
           </Card>
           <Card>

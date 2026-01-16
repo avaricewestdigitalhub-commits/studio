@@ -124,8 +124,8 @@ service cloud.firestore {
      * @path /users/{userId}/userProfile/{profileId}
      */
     match /users/{userId}/userProfile/{profileId} {
-      allow get: if isOwner(userId);
-      allow list: if false; // SECURITY: Disallow listing all users.
+      allow get: if isSignedIn();
+      allow list: if isSignedIn(); // Allow signed-in users to list profiles for the map feature.
       allow create: if isOwner(userId) && request.resource.data.id == userId && profileId == userId
                       && request.resource.data.isVerified == false && request.resource.data.earnings == 0;
       allow update: if (isOwnerOfExistingDoc(userId) && request.resource.data.id == resource.data.id && request.resource.data.isVerified == resource.data.isVerified) ||
@@ -138,7 +138,7 @@ service cloud.firestore {
      * @path /users/{userId}/vehicles/{vehicleId}
      */
     match /users/{userId}/vehicles/{vehicleId} {
-      allow get, list: if isOwner(userId);
+      allow read: if isSignedIn();
       allow create: if isOwner(userId) && request.resource.data.driverId == userId;
       allow update: if isOwnerOfExistingDoc(userId) && request.resource.data.driverId == resource.data.driverId;
       allow delete: if isOwnerOfExistingDoc(userId);
