@@ -5,12 +5,14 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { useCollection, useFirestore, useMemoFirebase, useUser } from '@/firebase';
 import { collectionGroup, query, where } from 'firebase/firestore';
 import type { UserProfile } from '@/lib/types';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Skeleton } from '../ui/skeleton';
 import { Users } from 'lucide-react';
 
-const mapImageUrl = "https://upload.wikimedia.org/wikipedia/commons/2/29/Nyeri_CBD.jpg";
-const mapImageHint = "Nyeri Kenya";
+const mapImage = PlaceHolderImages.find(img => img.id === 'map-background');
+const mapImageUrl = mapImage?.imageUrl || "https://upload.wikimedia.org/wikipedia/commons/2/29/Nyeri_CBD.jpg";
+const mapImageHint = mapImage?.imageHint || "Nyeri Kenya";
 
 // Static positions for users on the map.
 // In a real app, this would come from live location data.
