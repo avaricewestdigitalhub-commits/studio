@@ -246,7 +246,8 @@ service cloud.firestore {
      * @path /rides/{rideId}/ratings/{ratingId}
      */
     match /rides/{rideId}/ratings/{ratingId} {
-      allow get, list: if isParticipantOfParentRide(rideId);
+      // Allow any signed-in user to read ratings for collection group queries.
+      allow get, list: if isSignedIn();
       allow create: if isParticipantOfParentRide(rideId) 
                       && request.resource.data.raterId == request.auth.uid
                       && getRideDoc(rideId).data.status == 'completed';

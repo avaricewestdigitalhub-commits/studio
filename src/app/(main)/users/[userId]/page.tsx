@@ -2,14 +2,16 @@
 
 import { useParams } from 'next/navigation';
 import { useDoc, useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { doc, collection, query, where } from 'firebase/firestore';
-import type { UserProfile, Vendor, Product, Vehicle } from '@/lib/types';
+import { doc, collection, query, where, collectionGroup } from 'firebase/firestore';
+import type { UserProfile, Vendor, Product, Vehicle, Rating } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Briefcase, Car, DollarSign, MapPin, Store } from 'lucide-react';
+import { Briefcase, Car, DollarSign, MapPin, Store, Star } from 'lucide-react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
+import { formatDistanceToNow } from 'date-fns';
+
 
 function UserPortalSkeleton() {
     return (
@@ -56,9 +58,19 @@ export default function UserPortalPage() {
     [userId, firestore]
   );
   const { data: vehicles, isLoading: areVehiclesLoading } = useCollection<Vehicle>(vehiclesQuery);
+  
+  const ratingsQuery = useMemoFirebase(
+    () => (userId && firestore ? query(collectionGroup(firestore, 'ratings'), where('rateeId', '==', userId)) : null),
+    [userId, firestore]
+    );
+  const { data: ratings, isLoading: areRatingsLoading } = useCollection<Rating>(ratingsQuery);
 
+  const isLoading = isProfileLoading || isVendorLoading || areProductsLoading || areVehiclesLoading || areRatingsLoading;
 
-  const isLoading = isProfileLoading || isVendorLoading || areProductsLoading || areVehiclesLoading;
+  const totalRatings = ratings?.length || 0;
+    const averageRating = totalRatings > 0
+        ? ratings.reduce((acc, r) => acc + r.ratingValue, 0) / totalRatings
+        : 0;
 
   if (isLoading) {
       return <UserPortalSkeleton />;
@@ -94,6 +106,21 @@ export default function UserPortalPage() {
                         <span className="text-xs font-bold text-green-600">(Verified)</span>
                     )}
                 </div>
+                 {totalRatings > 0 && (
+                    <div className="flex items-center justify-center md:justify-start gap-2 pt-2">
+                        <div className="flex items-center gap-0.5">
+                            {[1, 2, 3, 4, 5].map((star) => (
+                                <Star
+                                    key={star}
+                                    className={`h-5 w-5 ${averageRating >= star ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}`}
+                                />
+                            ))}
+                        </div>
+                        <span className="font-semibold text-muted-foreground">
+                            {averageRating.toFixed(1)} ({totalRatings} {totalRatings === 1 ? 'rating' : 'ratings'})
+                        </span>
+                    </div>
+                )}
             </div>
         </CardContent>
        </Card>
@@ -157,6 +184,35 @@ export default function UserPortalPage() {
             </CardContent>
         </Card>
       )}
+
+        {totalRatings > 0 && ratings && (
+            <Card>
+                <CardHeader>
+                    <CardTitle>Reviews</CardTitle>
+                    <CardDescription>What others are saying.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    {ratings.map(rating => (
+                        <div key={rating.id} className="flex flex-col gap-2">
+                             <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-0.5">
+                                    {[1, 2, 3, 4, 5].map((star) => (
+                                        <Star
+                                            key={star}
+                                            className={`h-4 w-4 ${rating.ratingValue >= star ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}`}
+                                        />
+                                    ))}
+                                </div>
+                                <p className="text-sm text-muted-foreground">
+                                    {rating.ratingDate ? formatDistanceToNow(rating.ratingDate.toDate(), { addSuffix: true }) : ''}
+                                </p>
+                            </div>
+                            {rating.reviewText && <p className="text-sm text-foreground bg-muted/50 p-3 rounded-md">{rating.reviewText}</p>}
+                        </div>
+                    ))}
+                </CardContent>
+            </Card>
+        )}
     </div>
   );
 }
