@@ -12,6 +12,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const SuggestRideOptionsInputSchema = z.object({
+  pickup: z.string().describe('The pickup location of the ride.'),
   destination: z.string().describe('The destination of the ride.'),
   currentDemand: z.string().describe('The current demand for rides.'),
 });
@@ -37,8 +38,9 @@ const suggestRideOptionsPrompt = ai.definePrompt({
   name: 'suggestRideOptionsPrompt',
   input: {schema: SuggestRideOptionsInputSchema},
   output: {schema: SuggestRideOptionsOutputSchema},
-  prompt: `You are a ride-sharing expert. Given the rider's destination and the current demand, suggest the best ride options.
+  prompt: `You are a ride-sharing expert. Given the rider's pickup location, destination, and the current demand, suggest the best ride options.
 
+Pickup: {{{pickup}}}
 Destination: {{{destination}}}
 Current Demand: {{{currentDemand}}}
 

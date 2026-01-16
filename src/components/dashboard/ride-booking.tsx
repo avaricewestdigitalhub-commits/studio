@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { MapPin, ArrowRight, Clock, DollarSign, Loader2, Car, Users, Zap } from 'lucide-react';
+import { MapPin, ArrowRight, Loader2, Car, Users, Zap, LocateFixed } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -48,10 +48,40 @@ export function RideBooking() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      pickup: 'Nyeri Town, Kenya',
+      pickup: '',
       destination: '',
     },
   });
+
+  const handleUseLocation = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          // For simplicity, we'll just set the input to "Current Location"
+          // A real app would use a geocoding service to get an address.
+          form.setValue('pickup', 'Current Location');
+          toast({
+            title: "Location Found",
+            description: "Your current location has been set as the pickup point.",
+          });
+        },
+        (error) => {
+          console.error("Geolocation error:", error);
+          toast({
+            variant: "destructive",
+            title: "Location Error",
+            description: "Could not retrieve your location. Please enter it manually.",
+          });
+        }
+      );
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Unsupported",
+        description: "Your browser does not support geolocation.",
+      });
+    }
+  };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
@@ -60,6 +90,7 @@ export function RideBooking() {
 
     try {
       const output = await suggestRideOptions({
+        pickup: values.pickup,
         destination: values.destination,
         currentDemand: 'High', // Mocked value
       });
@@ -129,7 +160,17 @@ export function RideBooking() {
                   <FormLabel className="flex items-center gap-2"><MapPin className="text-muted-foreground" /> Pickup</FormLabel>
                   <FormControl>
                     <div className="relative">
-                      <Input placeholder="Enter pickup location" {...field} disabled />
+                      <Input placeholder="Enter pickup location" {...field} />
+                      <Button 
+                        type="button" 
+                        size="icon" 
+                        variant="ghost" 
+                        className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+                        onClick={handleUseLocation}
+                      >
+                        <LocateFixed className="h-4 w-4" />
+                        <span className="sr-only">Use my location</span>
+                      </Button>
                     </div>
                   </FormControl>
                   <FormMessage />
