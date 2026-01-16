@@ -105,3 +105,11 @@ export type SafetyAlert = {
   location?: string;
 };
     
+export type DriverDocument = {
+    id: string;
+    driverId: string;
+    documentType: "Driver's License" | "Vehicle Insurance" | "Vehicle Registration" | "Profile Photo";
+    fileUrl: string;
+    status: 'pending' | 'approved' | 'rejected';
+    uploadedAt: any; // Firestore Timestamp
+};

@@ -193,6 +193,22 @@ service cloud.firestore {
       allow delete: if isOwnerOfExistingDoc(userId);
     }
 
+     /**
+     * @description Manages driver documents. Drivers can upload their own documents.
+     *              Admins can read any document and update its verification status.
+     * @path /users/{userId}/documents/{documentId}
+     */
+    match /users/{userId}/documents/{documentId} {
+      allow read, list: if isOwner(userId) || isAdmin(request.auth.uid);
+      allow create: if isOwner(userId)
+                      && request.resource.data.driverId == userId
+                      && request.resource.data.status == 'pending';
+      // Only allow admins to update the status field.
+      allow update: if isAdmin(request.auth.uid)
+                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      allow delete: if isOwner(userId);
+    }
+
     /**
      * @description Controls access to top-level ride documents. Access is shared between the
      *              rider and the driver associated with the ride. List is allowed for queries

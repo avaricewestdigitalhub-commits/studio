@@ -3,7 +3,7 @@
 import { DemandPredictor } from '@/components/driver/demand-predictor';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { DriverEarnings } from '@/components/driver/driver-earnings';
-import { List } from 'lucide-react';
+import { List, FileText } from 'lucide-react';
 import Link from 'next/link';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
@@ -37,15 +37,22 @@ export default function DriverPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Find New Rides</CardTitle>
-          <CardDescription>Browse and accept new ride requests from riders.</CardDescription>
+          <CardTitle>Driver Actions</CardTitle>
+          <CardDescription>Find new rides and manage your account.</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="grid gap-4 md:grid-cols-2">
           <Link href="/driver/available-rides" passHref>
             <Card className="hover:bg-muted/50 transition-colors h-full flex flex-col justify-center items-center p-6 text-center">
               <List className="h-12 w-12 text-primary mb-4" />
               <h3 className="text-lg font-semibold">Available Rides</h3>
               <p className="text-sm text-muted-foreground">Find and accept new ride requests.</p>
+            </Card>
+          </Link>
+          <Link href="/driver/documents" passHref>
+            <Card className="hover:bg-muted/50 transition-colors h-full flex flex-col justify-center items-center p-6 text-center">
+              <FileText className="h-12 w-12 text-primary mb-4" />
+              <h3 className="text-lg font-semibold">My Documents</h3>
+              <p className="text-sm text-muted-foreground">Manage your verification documents.</p>
             </Card>
           </Link>
         </CardContent>

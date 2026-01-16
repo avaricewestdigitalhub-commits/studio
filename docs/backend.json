@@ -518,6 +518,59 @@
         "triggeringUserId",
         "timestamp"
       ]
+    },
+    "DriverDocument": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DriverDocument",
+      "type": "object",
+      "description": "Represents a document uploaded by a driver for verification.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the DriverDocument."
+        },
+        "driverId": {
+          "type": "string",
+          "description": "The user ID of the driver who uploaded the document."
+        },
+        "documentType": {
+          "type": "string",
+          "description": "The type of document.",
+          "enum": [
+            "Driver's License",
+            "Vehicle Insurance",
+            "Vehicle Registration",
+            "Profile Photo"
+          ]
+        },
+        "fileUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL where the document file is stored."
+        },
+        "status": {
+          "type": "string",
+          "description": "The verification status of the document.",
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        },
+        "uploadedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the document was uploaded."
+        }
+      },
+      "required": [
+        "id",
+        "driverId",
+        "documentType",
+        "fileUrl",
+        "status",
+        "uploadedAt"
+      ]
     }
   },
   "auth": {
@@ -717,6 +770,26 @@
             {
               "name": "alertId",
               "description": "The unique identifier of the alert."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/documents/{documentId}",
+        "definition": {
+          "entityName": "DriverDocument",
+          "schema": {
+            "$ref": "#/backend/entities/DriverDocument"
+          },
+          "description": "Stores driver documents for verification. Only the driver can create, but only admins can update status.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user (driver)."
+            },
+            {
+              "name": "documentId",
+              "description": "The unique identifier of the document."
             }
           ]
         }
