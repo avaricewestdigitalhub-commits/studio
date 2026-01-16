@@ -1,21 +1,32 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import { useDoc, useFirestore, useMemoFirebase, useUser, updateDocumentNonBlocking, useCollection } from '@/firebase';
+import { useDoc, useFirestore, useMemoFirebase, useUser, updateDocumentNonBlocking, useCollection, addDocumentNonBlocking } from '@/firebase';
 import { doc, serverTimestamp, collection, query, where } from 'firebase/firestore';
 import type { Ride, UserProfile, Rating } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { MapPin, DollarSign, Clock, User as UserIcon, CheckCircle, PlayCircle } from 'lucide-react';
+import { MapPin, DollarSign, Clock, User as UserIcon, CheckCircle, PlayCircle, Siren } from 'lucide-react';
 import { Chat } from '@/components/rides/chat';
 import { format, formatDistanceToNow } from 'date-fns';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { toast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { formatCurrency } from '@/lib/currency';
 import { RatingForm } from '@/components/rides/rating-form';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 function RideDetailSkeleton() {
   return (
@@ -126,6 +137,28 @@ export default function RideDetailPage() {
      });
   };
 
+  const handleSos = () => {
+    if (!user || !firestore || !rideId || !currentUserProfile) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not trigger SOS.' });
+        return;
+    }
+
+    const alertsCollection = collection(firestore, 'safetyAlerts');
+    const alertData = {
+        rideId,
+        triggeringUserId: user.uid,
+        timestamp: serverTimestamp(),
+        location: currentUserProfile.currentLocation || 'Unknown',
+    };
+
+    addDocumentNonBlocking(alertsCollection, alertData);
+
+    toast({
+        title: 'SOS Triggered',
+        description: 'An alert has been sent. If you are in immediate danger, please contact emergency services.',
+    });
+  };
+
   const isLoading = isRideLoading || isCurrentUserProfileLoading || isOtherUserProfileLoading || areRatingsLoading;
 
   if (isLoading) {
@@ -140,6 +173,7 @@ export default function RideDetailPage() {
   const otherParticipantFallback = otherParticipantName.charAt(0).toUpperCase();
   const canStartRide = isDriverView && ride.status === 'accepted';
   const canCompleteRide = isDriverView && ride.status === 'in progress';
+  const isRideActive = ride.status === 'accepted' || ride.status === 'in progress';
   
   const hasUserRated = user && ratings?.some(r => r.raterId === user.uid);
   const showRatingForm = ride.status === 'completed' && !hasUserRated && otherUserId;
@@ -231,6 +265,46 @@ export default function RideDetailPage() {
                  {showRatingForm && user && otherUserId &&(
                     <RatingForm rideId={rideId} raterId={user.uid} rateeId={otherUserId} />
                 )}
+                 {isRideActive && (
+                    <Card className="border-destructive">
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2 text-destructive">
+                                <Siren /> Emergency SOS
+                            </CardTitle>
+                            <CardDescription>
+                                Use only in a real emergency. This will create an alert for admins and log your current location.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                    <Button variant="destructive" className="w-full">
+                                        Trigger SOS
+                                    </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            This will send an emergency alert to the administrators with your ride details and current location.
+                                            <br/><br/>
+                                            <strong className="text-foreground">If you are in immediate danger, please contact your local emergency services immediately.</strong>
+                                        </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction
+                                            className={cn(buttonVariants({ variant: "destructive" }))}
+                                            onClick={handleSos}
+                                        >
+                                            Yes, Send Alert
+                                        </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
+                        </CardContent>
+                    </Card>
+                )}
             </div>
             <div className="md:col-span-2">
                 <Chat rideId={ride.id} />
@@ -239,5 +313,3 @@ export default function RideDetailPage() {
     </div>
   );
 }
-
-    

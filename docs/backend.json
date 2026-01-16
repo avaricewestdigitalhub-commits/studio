@@ -483,6 +483,41 @@
         "location",
         "imageUrl"
       ]
+    },
+    "SafetyAlert": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SafetyAlert",
+      "type": "object",
+      "description": "Represents an SOS alert triggered by a user during a ride.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SafetyAlert."
+        },
+        "rideId": {
+          "type": "string",
+          "description": "Reference to the Ride during which the alert was triggered."
+        },
+        "triggeringUserId": {
+          "type": "string",
+          "description": "The ID of the user who triggered the alert."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "The date and time when the alert was triggered.",
+          "format": "date-time"
+        },
+        "location": {
+          "type": "string",
+          "description": "The user's location when the alert was triggered. Format: 'latitude, longitude'."
+        }
+      },
+      "required": [
+        "id",
+        "rideId",
+        "triggeringUserId",
+        "timestamp"
+      ]
     }
   },
   "auth": {
@@ -669,10 +704,24 @@
             }
           ]
         }
+      },
+      {
+        "path": "/safetyAlerts/{alertId}",
+        "definition": {
+          "entityName": "SafetyAlert",
+          "schema": {
+            "$ref": "#/backend/entities/SafetyAlert"
+          },
+          "description": "Stores SOS alerts triggered by users. Only the triggering user and admins can access.",
+          "params": [
+            {
+              "name": "alertId",
+              "description": "The unique identifier of the alert."
+            }
+          ]
+        }
       }
     ],
     "reasoning": "The Firestore structure is designed to provide a secure and scalable backend for the rideshare app. It leverages path-based ownership for user-specific data like profiles and vehicles, ensuring only the owner can modify them. Shared data, such as rides and their subcollections (messages, payments, ratings), is structured to allow access only for the participants of that specific ride. This model enhances security and simplifies rule implementation by keeping authorization logic tied directly to the data it protects."
   }
 }
-
-    

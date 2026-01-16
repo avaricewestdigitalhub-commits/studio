@@ -97,4 +97,11 @@ export type Rating = {
     ratingDate: any; // Firestore Timestamp
 };
 
+export type SafetyAlert = {
+  id: string;
+  rideId: string;
+  triggeringUserId: string;
+  timestamp: any; // Firestore Timestamp
+  location?: string;
+};
     

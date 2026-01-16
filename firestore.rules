@@ -301,7 +301,17 @@ service cloud.firestore {
       allow list, read, update, delete: if isSignedIn() && isAdmin(request.auth.uid);
       allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid;
     }
+
+    /**
+     * @description Controls access to SOS safety alerts.
+     *              Only the user who triggered it or an admin can read it.
+     *              Alerts are immutable once created.
+     * @path /safetyAlerts/{alertId}
+     */
+    match /safetyAlerts/{alertId} {
+      allow read: if isSignedIn() && (request.auth.uid == resource.data.triggeringUserId || isAdmin(request.auth.uid));
+      allow create: if isSignedIn() && request.resource.data.triggeringUserId == request.auth.uid;
+      allow update, delete: if false;
+    }
   }
 }
-
-    
