@@ -310,6 +310,10 @@
         "description": {
           "type": "string",
           "description": "A short description of the vendor's store."
+        },
+        "earnings": {
+          "type": "number",
+          "description": "The total earnings for a vendor. Acts as their wallet balance."
         }
       },
       "required": [

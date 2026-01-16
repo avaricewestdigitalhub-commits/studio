@@ -48,6 +48,7 @@ export type Vendor = {
   ownerId: string;
   name: string;
   description: string;
+  earnings?: number;
 };
 
 export type Product = {
