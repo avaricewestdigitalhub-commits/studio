@@ -49,6 +49,10 @@
           "type": "boolean",
           "description": "Indicates if the user is an admin. Defaults to false."
         },
+        "isDeactivated": {
+          "type": "boolean",
+          "description": "Indicates if the user's account has been deactivated by an admin. Defaults to false."
+        },
         "earnings": {
           "type": "number",
           "description": "The total earnings for a driver. Acts as their wallet balance."

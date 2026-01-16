@@ -3,8 +3,9 @@
 import React, { DependencyList, createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
 import { FirebaseApp } from 'firebase/app';
 import { Firestore, doc, getDoc, setDoc } from 'firebase/firestore';
-import { Auth, User, onAuthStateChanged } from 'firebase/auth';
+import { Auth, User, onAuthStateChanged, signOut } from 'firebase/auth';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener'
+import { toast } from '@/hooks/use-toast';
 
 interface FirebaseProviderProps {
   children: ReactNode;
@@ -83,7 +84,19 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
           const userDocRef = doc(firestore, 'users', firebaseUser.uid, 'userProfile', firebaseUser.uid);
           const docSnap = await getDoc(userDocRef);
 
-          if (!docSnap.exists()) {
+          if (docSnap.exists()) {
+            const userProfileData = docSnap.data();
+            if (userProfileData.isDeactivated) {
+              await signOut(auth);
+              toast({
+                variant: 'destructive',
+                title: 'Account Deactivated',
+                description: 'Your account has been deactivated by an administrator. Please contact support for assistance.'
+              });
+              setUserAuthState({ user: null, isUserLoading: false, userError: null });
+              return;
+            }
+          } else {
             const nameToSplit = firebaseUser.displayName || '';
             const [firstName, ...lastName] = nameToSplit.split(' ');
             const userProfile = {
@@ -98,6 +111,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
               isVerified: false,
               isSponsored: false,
               isAdmin: false,
+              isDeactivated: false,
               currentLocation: 'Nyeri Town, Kenya',
             };
             await setDoc(userDocRef, userProfile, { merge: true });

@@ -135,8 +135,8 @@ service cloud.firestore {
 
     /**
      * @description Controls access to user profile documents. A user can create their own profile
-     *              and has full control over it afterwards, except for the `isVerified` and `id` fields.
-     *              An admin can update the isVerified flag.
+     *              and has full control over it afterwards, except for sensitive fields.
+     *              An admin can update verification, sponsorship, and deactivation status.
      * @path /users/{userId}/userProfile/{profileId}
      */
     match /users/{userId}/userProfile/{profileId} {
@@ -144,7 +144,7 @@ service cloud.firestore {
       // Allow admins to list all users.
       allow list: if isSignedIn() && isAdmin(request.auth.uid);
       allow create: if isOwner(userId) && request.resource.data.id == userId && profileId == userId
-                      && request.resource.data.isVerified == false && request.resource.data.earnings == 0 && request.resource.data.isSponsored == false && request.resource.data.isAdmin == false;
+                      && request.resource.data.isVerified == false && request.resource.data.earnings == 0 && request.resource.data.isSponsored == false && request.resource.data.isAdmin == false && request.resource.data.isDeactivated == false;
       allow update: if
         // Profile self-update, protecting sensitive fields
         (isOwner(userId) &&
@@ -153,12 +153,14 @@ service cloud.firestore {
           request.resource.data.isVerified == resource.data.isVerified &&
           request.resource.data.isSponsored == resource.data.isSponsored &&
           request.resource.data.earnings == resource.data.earnings &&
-          request.resource.data.isAdmin == resource.data.isAdmin // Prevent self-promotion to admin
+          request.resource.data.isAdmin == resource.data.isAdmin && // Prevent self-promotion to admin
+          request.resource.data.isDeactivated == resource.data.isDeactivated
         ) ||
-        // Admin updating verification or sponsorship status
+        // Admin updating verification, sponsorship, or deactivation status
         (isAdmin(request.auth.uid) &&
          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isVerified']) ||
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isSponsored']))
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isSponsored']) ||
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isDeactivated']))
         ) ||
         // Rider becoming a driver or agent
         (isOwner(userId) &&

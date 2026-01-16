@@ -9,6 +9,7 @@ export type UserProfile = {
   isVerified?: boolean;
   isSponsored?: boolean;
   isAdmin?: boolean;
+  isDeactivated?: boolean;
   earnings?: number;
   theme?: string;
   currentLocation?: string;
