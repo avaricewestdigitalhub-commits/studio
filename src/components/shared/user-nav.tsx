@@ -11,20 +11,32 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { LogOut, Settings, User, UserCog } from 'lucide-react';
-import { useUser, useAuth } from '@/firebase';
+import { LogOut, Settings, User as UserIcon } from 'lucide-react';
+import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { Skeleton } from '../ui/skeleton';
+import { doc } from 'firebase/firestore';
+import type { UserProfile } from '@/lib/types';
 
 export function UserNav() {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
+  const firestore = useFirestore();
+
+  const userProfileRef = useMemoFirebase(
+    () => (user ? doc(firestore, 'users', user.uid, 'userProfile', user.uid) : null),
+    [user, firestore]
+  );
+  
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
 
   const handleLogout = async () => {
     await signOut(auth);
   };
 
-  if (isUserLoading) {
+  const isLoading = isUserLoading || isProfileLoading;
+
+  if (isLoading) {
     return <Skeleton className="h-9 w-9 rounded-full" />;
   }
   
@@ -36,7 +48,7 @@ export function UserNav() {
     )
   }
 
-  const name = user.displayName || user.email?.split('@')[0] || 'User';
+  const name = userProfile ? `${userProfile.firstName} ${userProfile.lastName}`.trim() : user.email?.split('@')[0] || 'User';
   const fallback = name.charAt(0).toUpperCase();
 
   return (
@@ -44,7 +56,7 @@ export function UserNav() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-9 w-9">
-            <AvatarImage src={user.photoURL || undefined} alt={name} />
+            <AvatarImage src={userProfile?.profilePictureUrl || user.photoURL || undefined} alt={name} />
             <AvatarFallback>{fallback}</AvatarFallback>
           </Avatar>
         </Button>
@@ -60,7 +72,7 @@ export function UserNav() {
         <DropdownMenuGroup>
           <DropdownMenuItem asChild>
             <Link href="/profile">
-              <User />
+              <UserIcon />
               Profile
             </Link>
           </DropdownMenuItem>

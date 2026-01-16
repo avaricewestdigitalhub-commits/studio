@@ -2,17 +2,33 @@
 
 import { RideBooking } from '@/components/dashboard/ride-booking';
 import { MapPlaceholder } from '@/components/dashboard/map-placeholder';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { List, TrendingUp, Store, Briefcase } from 'lucide-react';
 import Link from 'next/link';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import type { UserProfile } from '@/lib/types';
 
 export default function DashboardPage() {
+    const { user } = useUser();
+    const firestore = useFirestore();
+
+    const userProfileRef = useMemoFirebase(
+        () => (user ? doc(firestore, 'users', user.uid, 'userProfile', user.uid) : null),
+        [user, firestore]
+    );
+
+    const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
+
+    const welcomeMessage = isProfileLoading || !userProfile 
+        ? 'Book a ride and see available drivers.' 
+        : `Welcome, ${userProfile.firstName}! Book a ride and see available drivers.`;
+
     return (
         <div className="flex flex-col h-full">
             <header className="pb-6">
                 <h1 className="text-3xl font-bold font-headline">Dashboard</h1>
-                <p className="text-muted-foreground">Book a ride and see available drivers.</p>
+                <p className="text-muted-foreground">{welcomeMessage}</p>
             </header>
 
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 flex-1">
