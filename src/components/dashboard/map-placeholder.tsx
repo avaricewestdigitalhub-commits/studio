@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { useCollection, useFirestore, useMemoFirebase, useUser } from '@/firebase';
 import { collectionGroup } from 'firebase/firestore';
 import type { UserProfile } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
@@ -25,12 +25,16 @@ const userPositions = [
 ];
 
 export function MapPlaceholder() {
+  const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
+  
   const userProfilesQuery = useMemoFirebase(
-    () => (firestore ? collectionGroup(firestore, 'userProfile') : null),
-    [firestore]
+    () => (firestore && user ? collectionGroup(firestore, 'userProfile') : null),
+    [firestore, user]
   );
-  const { data: users, isLoading } = useCollection<UserProfile>(userProfilesQuery);
+  const { data: users, isLoading: areProfilesLoading } = useCollection<UserProfile>(userProfilesQuery);
+
+  const isLoading = isUserLoading || areProfilesLoading;
 
   return (
     <div className="relative h-full w-full overflow-hidden rounded-lg shadow-lg border">
@@ -54,13 +58,13 @@ export function MapPlaceholder() {
              </div>
           ))
         }
-        {users?.map((user, index) => {
+        {!isLoading && users?.map((mapUser, index) => {
           const position = userPositions[index % userPositions.length];
-          const name = `${user.firstName} ${user.lastName}`;
+          const name = `${mapUser.firstName} ${mapUser.lastName}`;
           const fallback = name.trim() ? name.charAt(0).toUpperCase() : 'U';
 
           return (
-            <Link key={user.id} href={`/users/${user.id}`} passHref>
+            <Link key={mapUser.id} href={`/users/${mapUser.id}`} passHref>
                 <Tooltip>
                     <TooltipTrigger asChild>
                     <div
@@ -69,7 +73,7 @@ export function MapPlaceholder() {
                     >
                         <div className="p-1 bg-background rounded-full shadow-md">
                             <Avatar className="h-8 w-8">
-                                <AvatarImage src={user.profilePictureUrl || undefined} alt={name}/>
+                                <AvatarImage src={mapUser.profilePictureUrl || undefined} alt={name}/>
                                 <AvatarFallback>{fallback}</AvatarFallback>
                             </Avatar>
                         </div>
@@ -77,7 +81,7 @@ export function MapPlaceholder() {
                     </TooltipTrigger>
                     <TooltipContent>
                     <p>{name}</p>
-                    <p className="text-sm text-muted-foreground capitalize">{user.userType}</p>
+                    <p className="text-sm text-muted-foreground capitalize">{mapUser.userType}</p>
                     </TooltipContent>
                 </Tooltip>
             </Link>
