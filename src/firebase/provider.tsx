@@ -97,7 +97,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
               earnings: 0,
               isVerified: false,
               isSponsored: false,
-              currentLocation: '',
+              currentLocation: 'Nyeri Town, Kenya',
             };
             await setDoc(userDocRef, userProfile, { merge: true });
           }
