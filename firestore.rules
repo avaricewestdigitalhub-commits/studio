@@ -13,7 +13,7 @@ rules_version = '2';
  * payments and ratings nested in subcollections.
  *
  * Key Security Decisions:
- * - User Listing Disabled: It is not possible for any client to list all users in the system without admin privileges.
+ * - User Listing Enabled for Map: It is possible for any signed-in user to list other users for map functionality.
  * - Ride Listing Constrained: Clients can only list rides where they are a participant (rider or driver), or open requests if they are a driver.
  * - Denormalization for Authorization: To ensure fast and secure access control, authorization
  *   data (e.g., `riderId`, `driverId`) is denormalized and stored directly on the `rides`
@@ -141,8 +141,8 @@ service cloud.firestore {
      */
     match /users/{userId}/userProfile/{profileId} {
       allow get: if isSignedIn();
-      // Allow admins to list all users.
-      allow list: if isSignedIn() && isAdmin(request.auth.uid);
+      // Allow any signed-in user to list profiles for map functionality.
+      allow list: if isSignedIn();
       allow create: if isOwner(userId) && request.resource.data.id == userId && profileId == userId
                       && request.resource.data.isVerified == false && request.resource.data.earnings == 0 && request.resource.data.isSponsored == false && request.resource.data.isAdmin == false && request.resource.data.isDeactivated == false;
       allow update: if
@@ -173,7 +173,12 @@ service cloud.firestore {
           (resource.data.userType == 'driver' || resource.data.userType == 'agent') &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['earnings']) &&
           request.resource.data.earnings == 0
-        );
+        ) ||
+        // Allow updating currency preference
+        (isOwner(userId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['currency'])) ||
+        // Allow updating user profile details like name, email, pic
+        (isOwner(userId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['firstName', 'lastName', 'email', 'profilePictureUrl']));
+
       allow delete: if isOwnerOfExistingDoc(userId);
     }
 

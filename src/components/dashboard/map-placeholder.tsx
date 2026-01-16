@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useCollection, useFirestore, useMemoFirebase, useUser } from '@/firebase';
-import { collectionGroup } from 'firebase/firestore';
+import { collectionGroup, query, where } from 'firebase/firestore';
 import type { UserProfile } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Skeleton } from '../ui/skeleton';
@@ -29,8 +29,8 @@ export function MapPlaceholder() {
   const firestore = useFirestore();
   
   const userProfilesQuery = useMemoFirebase(
-    () => (firestore && user ? collectionGroup(firestore, 'userProfile') : null),
-    [firestore, user]
+    () => (firestore ? query(collectionGroup(firestore, 'userProfile'), where('userType', 'in', ['driver', 'agent'])) : null),
+    [firestore]
   );
   const { data: users, isLoading: areProfilesLoading } = useCollection<UserProfile>(userProfilesQuery);
 
