@@ -4,13 +4,13 @@ import { useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { MapPin, ArrowRight, Loader2, Car, Users, Zap, LocateFixed } from 'lucide-react';
+import { MapPin, ArrowRight, Loader2, LocateFixed, DollarSign, Milestone, Clock, Route, Wand2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { suggestRideOptions, SuggestRideOptionsOutput } from '@/ai/flows/suggest-ride-options';
+import { calculateRideDetails, CalculateRideDetailsOutput } from '@/ai/flows/calculate-ride-details';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Separator } from '../ui/separator';
 import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
@@ -23,20 +23,6 @@ const formSchema = z.object({
   destination: z.string().min(1, 'Destination is required.'),
 });
 
-type RideOption = {
-  name: string;
-  description: string;
-  price: string;
-  eta: string;
-  icon: React.ElementType;
-};
-
-const rideDetails: Record<string, Omit<RideOption, 'name'>> = {
-  'Standard': { description: 'Affordable, everyday rides', price: '$15-20', eta: '10 min', icon: Car },
-  'Shared': { description: 'Share with others, save money', price: '$10-14', eta: '15 min', icon: Users },
-  'Express': { description: 'Get there faster, no detours', price: '$22-28', eta: '8 min', icon: Zap },
-  'Luxury': { description: 'Premium cars, top drivers', price: '$35-45', eta: '12 min', icon: Car },
-};
 
 function RideBookingSkeleton() {
     return (
@@ -69,7 +55,7 @@ export function RideBooking() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<SuggestRideOptionsOutput | null>(null);
+  const [result, setResult] = useState<CalculateRideDetailsOutput | null>(null);
   const { user } = useUser();
   const firestore = useFirestore();
 
@@ -117,29 +103,26 @@ export function RideBooking() {
     setResult(null);
 
     try {
-      const output = await suggestRideOptions({
+      const now = new Date();
+      const timeOfDay = now.getHours() < 12 ? 'Morning' : now.getHours() < 18 ? 'Afternoon' : 'Evening';
+      const dayOfWeek = now.toLocaleDateString('en-US', { weekday: 'long' });
+
+      const output = await calculateRideDetails({
         pickup: values.pickup,
         destination: values.destination,
-        currentDemand: 'High', // Mocked value
+        timeOfDay: timeOfDay,
+        dayOfWeek: dayOfWeek,
       });
       setResult(output);
     } catch (e) {
-      setError('Failed to get ride suggestions. Please try again.');
+      setError('Failed to calculate ride details. Please try again.');
       console.error(e);
     } finally {
       setLoading(false);
     }
   }
 
-  const getRideOptionDetails = (optionName: string): RideOption => {
-    const key = Object.keys(rideDetails).find(k => optionName.toLowerCase().includes(k.toLowerCase())) || 'Standard';
-    return {
-        name: optionName,
-        ...rideDetails[key]
-    };
-  }
-
-  const handleBookRide = (option: RideOption) => {
+  const handleBookRide = (fare: number) => {
     if (!user || !firestore) {
       toast({ variant: 'destructive', title: 'Please log in to book a ride.' });
       return;
@@ -148,16 +131,13 @@ export function RideBooking() {
     const pickup = form.getValues('pickup');
     const destination = form.getValues('destination');
 
-    const fareString = option.price.split('-')[0].replace('$', '');
-    const fare = parseFloat(fareString);
-
     const newRide = {
       riderId: user.uid,
       pickupLocation: pickup,
       dropoffLocation: destination,
       requestTime: new Date().toISOString(),
       status: 'requested' as const,
-      fare: isNaN(fare) ? 20 : fare, // default fare
+      fare: fare,
       driverId: '',
       vehicleId: '',
     };
@@ -225,7 +205,7 @@ export function RideBooking() {
           </CardContent>
           <CardFooter className="flex-col items-stretch">
             <Button type="submit" disabled={loading} className="w-full bg-primary hover:bg-primary/90">
-              {loading ? <Loader2 className="animate-spin" /> : 'Find a Ride'}
+              {loading ? <Loader2 className="animate-spin" /> : 'Calculate Ride'}
               {!loading && <ArrowRight />}
             </Button>
           </CardFooter>
@@ -242,33 +222,56 @@ export function RideBooking() {
       {result && (
         <div className="p-6 pt-0">
           <Separator className="my-4"/>
-          <h3 className="mb-4 text-lg font-semibold font-headline">Suggested Rides</h3>
+          <h3 className="mb-4 text-lg font-semibold font-headline">Your Optimized Ride</h3>
           <div className="space-y-4">
-            {result.rideOptions.map((option) => {
-                const details = getRideOptionDetails(option);
-                return (
-                    <button key={details.name} className="w-full text-left" onClick={() => handleBookRide(details)}>
-                        <Card className="hover:border-primary hover:bg-secondary transition-colors">
-                            <CardContent className="p-4 flex items-center gap-4">
-                                <details.icon className="h-8 w-8 text-primary" />
-                                <div className="flex-grow">
-                                    <p className="font-bold">{details.name}</p>
-                                    <p className="text-sm text-muted-foreground">{details.description}</p>
-                                </div>
-                                <div className="text-right">
-                                    <p className="font-bold">{details.price}</p>
-                                    <p className="text-sm text-muted-foreground">{details.eta}</p>
-                                </div>
-                            </CardContent>
-                        </Card>
-                    </button>
-                )
-            })}
-          </div>
-          <Alert className="mt-4 border-accent">
-            <AlertTitle className="text-accent">AI Recommendation</AlertTitle>
-            <AlertDescription>{result.reasoning}</AlertDescription>
-          </Alert>
+            <Card>
+                <CardContent className="p-4 space-y-3">
+                    <div className="flex justify-between items-center">
+                        <div className="flex items-center gap-2 text-muted-foreground">
+                            <DollarSign className="h-5 w-5" />
+                            <span className="font-medium">Estimated Fare</span>
+                        </div>
+                        <span className="font-bold text-lg text-primary">${result.fare.toFixed(2)}</span>
+                    </div>
+                     <div className="flex justify-between items-center">
+                        <div className="flex items-center gap-2 text-muted-foreground">
+                            <Milestone className="h-5 w-5" />
+                            <span className="font-medium">Distance</span>
+                        </div>
+                        <span className="font-semibold">{result.distance}</span>
+                    </div>
+                     <div className="flex justify-between items-center">
+                        <div className="flex items-center gap-2 text-muted-foreground">
+                            <Clock className="h-5 w-5" />
+                            <span className="font-medium">Duration</span>
+                        </div>
+                        <span className="font-semibold">{result.duration}</span>
+                    </div>
+                </CardContent>
+            </Card>
+
+            <Alert className="border-accent">
+                <Wand2 className="h-4 w-4" />
+                <AlertTitle className="text-accent">AI Fare Calculation</AlertTitle>
+                <AlertDescription>{result.reasoning}</AlertDescription>
+            </Alert>
+            
+            <Card>
+                <CardHeader className="pb-2">
+                    <CardTitle className="text-base flex items-center gap-2">
+                        <Route className="h-5 w-5" />
+                        Suggested Route
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-sm text-muted-foreground">{result.routeSuggestion}</p>
+                </CardContent>
+            </Card>
+
+            <Button className="w-full" onClick={() => handleBookRide(result.fare)}>
+                Book Ride for ${result.fare.toFixed(2)}
+            </Button>
+        </div>
         </div>
       )}
     </Card>
