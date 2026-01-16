@@ -8,7 +8,7 @@ import { doc, collection } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription as FormDescriptionComponent } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useFirestore, setDocumentNonBlocking } from '@/firebase';
@@ -115,10 +115,11 @@ export function AddProductForm({ vendor }: AddProductFormProps) {
                     name="price"
                     render={({ field }) => (
                     <FormItem>
-                        <FormLabel>Price</FormLabel>
+                        <FormLabel>Price (USD)</FormLabel>
                         <FormControl>
                         <Input type="number" step="0.01" placeholder="e.g., 49.99" {...field} />
                         </FormControl>
+                        <FormDescriptionComponent>All prices must be entered in USD.</FormDescriptionComponent>
                         <FormMessage />
                     </FormItem>
                     )}

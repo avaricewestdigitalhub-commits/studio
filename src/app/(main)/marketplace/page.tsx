@@ -2,26 +2,33 @@
 
 import Image from 'next/image';
 import { useState } from 'react';
-import { useCollection, useFirestore, useMemoFirebase, useUser, updateDocumentNonBlocking } from '@/firebase';
+import { useCollection, useFirestore, useMemoFirebase, useUser, updateDocumentNonBlocking, useDoc } from '@/firebase';
 import { collection, query, orderBy, getDoc, doc } from 'firebase/firestore';
-import type { Product, Vendor } from '@/lib/types';
+import type { Product, Vendor, UserProfile } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { DollarSign, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/hooks/use-toast';
+import { formatCurrency } from '@/lib/currency';
 
 export default function MarketplacePage() {
   const firestore = useFirestore();
   const { user } = useUser();
   const [loadingProductId, setLoadingProductId] = useState<string | null>(null);
 
+  const userProfileRef = useMemoFirebase(
+    () => (user ? doc(firestore, 'users', user.uid, 'userProfile', user.uid) : null),
+    [user, firestore]
+  );
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
+
   const productsQuery = useMemoFirebase(
     () => (firestore ? query(collection(firestore, 'products'), orderBy('name')) : null),
     [firestore]
   );
 
-  const { data: products, isLoading } = useCollection<Product>(productsQuery);
+  const { data: products, isLoading: areProductsLoading } = useCollection<Product>(productsQuery);
 
   const handleAddToCart = async (product: Product) => {
     if (!user || !firestore) {
@@ -68,7 +75,7 @@ export default function MarketplacePage() {
       // 4. Show success toast
       toast({
         title: 'Purchase Successful!',
-        description: `${product.name} has been purchased. ${vendor.name} has been paid $${vendorEarning.toFixed(2)}.`,
+        description: `${product.name} has been purchased. ${vendor.name} has been paid ${formatCurrency(vendorEarning, userProfile?.currency)}.`,
       });
     } catch (error) {
       console.error("Purchase failed:", error);
@@ -81,6 +88,8 @@ export default function MarketplacePage() {
       setLoadingProductId(null);
     }
   };
+  
+  const isLoading = isProfileLoading || areProductsLoading;
 
   return (
     <div className="space-y-6">
@@ -125,9 +134,8 @@ export default function MarketplacePage() {
                 <CardTitle className="text-lg">{product.name}</CardTitle>
               </CardContent>
               <CardFooter className="flex justify-between items-center">
-                <div className="flex items-center gap-1 font-bold text-lg text-primary">
-                  <DollarSign className="h-5 w-5" />
-                  <span>{product.price.toFixed(2)}</span>
+                <div className="font-bold text-lg text-primary">
+                  {formatCurrency(product.price, userProfile?.currency)}
                 </div>
                 <Button onClick={() => handleAddToCart(product)} disabled={loadingProductId === product.id}>
                   {loadingProductId === product.id ? <Loader2 className="animate-spin" /> : 'Add to Cart'}

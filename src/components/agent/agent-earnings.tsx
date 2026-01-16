@@ -20,6 +20,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { formatCurrency } from '@/lib/currency';
 
 interface AgentEarningsProps {
     userProfile: UserProfile | null;
@@ -71,9 +72,8 @@ export function AgentEarnings({ userProfile, isLoading }: AgentEarningsProps) {
             <CardDescription>Your current available balance.</CardDescription>
         </CardHeader>
         <CardContent>
-            <div className="flex items-center text-4xl font-bold text-primary">
-                <DollarSign className="h-8 w-8 mr-2" />
-                <span>{earnings.toFixed(2)}</span>
+            <div className="text-4xl font-bold text-primary">
+                {formatCurrency(earnings, userProfile?.currency)}
             </div>
             <p className="text-sm text-muted-foreground mt-2">
                 This is the total amount you can withdraw.
@@ -91,7 +91,7 @@ export function AgentEarnings({ userProfile, isLoading }: AgentEarningsProps) {
                     <AlertDialogHeader>
                     <AlertDialogTitle>Confirm Withdrawal</AlertDialogTitle>
                     <AlertDialogDescription>
-                        This will transfer your entire balance of ${earnings.toFixed(2)} to your registered M-Pesa account. This action cannot be undone.
+                        This will transfer your entire balance of {formatCurrency(earnings, userProfile?.currency)} to your registered M-Pesa account. This action cannot be undone.
                     </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

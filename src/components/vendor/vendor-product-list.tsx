@@ -3,16 +3,18 @@
 import Image from 'next/image';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
-import type { Product } from '@/lib/types';
+import type { Product, UserProfile } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
+import { formatCurrency } from '@/lib/currency';
 
 interface VendorProductListProps {
     vendorId: string;
+    userProfile: UserProfile | null;
 }
 
-export function VendorProductList({ vendorId }: VendorProductListProps) {
+export function VendorProductList({ vendorId, userProfile }: VendorProductListProps) {
   const firestore = useFirestore();
 
   const productsQuery = useMemoFirebase(
@@ -59,7 +61,7 @@ export function VendorProductList({ vendorId }: VendorProductListProps) {
                                 />
                             </TableCell>
                             <TableCell className="font-medium">{product.name}</TableCell>
-                            <TableCell className="text-right font-medium">${product.price.toFixed(2)}</TableCell>
+                            <TableCell className="text-right font-medium">{formatCurrency(product.price, userProfile?.currency)}</TableCell>
                         </TableRow>
                     ))}
                     {!isLoading && (!products || products.length === 0) && (

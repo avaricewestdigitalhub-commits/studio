@@ -1,8 +1,8 @@
 'use client';
 
-import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
-import { Vendor } from '@/lib/types';
+import { useCollection, useFirestore, useUser, useMemoFirebase, useDoc } from '@/firebase';
+import { collection, query, where, doc } from 'firebase/firestore';
+import { UserProfile, Vendor } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { VendorEarnings } from '@/components/vendor/vendor-earnings';
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,12 @@ export default function VendorPortalPage() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
 
+  const userProfileRef = useMemoFirebase(
+    () => (user ? doc(firestore, 'users', user.uid, 'userProfile', user.uid) : null),
+    [user, firestore]
+  );
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
+
   const vendorQuery = useMemoFirebase(
     () => (user && firestore ? query(collection(firestore, 'vendors'), where('ownerId', '==', user.uid)) : null),
     [user, firestore]
@@ -23,7 +29,7 @@ export default function VendorPortalPage() {
   const { data: vendors, isLoading: isVendorLoading } = useCollection<Vendor>(vendorQuery);
 
   const vendor = vendors?.[0];
-  const isLoading = isUserLoading || isVendorLoading;
+  const isLoading = isUserLoading || isVendorLoading || isProfileLoading;
 
   if (isLoading) {
     return (
@@ -64,14 +70,14 @@ export default function VendorPortalPage() {
       
       <div className="grid gap-6 md:grid-cols-3">
         <div className="md:col-span-1">
-            <VendorEarnings vendor={vendor} isLoading={isLoading} />
+            <VendorEarnings vendor={vendor} userProfile={userProfile} isLoading={isLoading} />
         </div>
         <div className="md:col-span-2">
             <AddProductForm vendor={vendor} />
         </div>
       </div>
       <div>
-        <VendorProductList vendorId={vendor.id} />
+        <VendorProductList vendorId={vendor.id} userProfile={userProfile} />
       </div>
     </div>
   );

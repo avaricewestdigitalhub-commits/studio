@@ -12,6 +12,7 @@ export type UserProfile = {
   isDeactivated?: boolean;
   earnings?: number;
   theme?: string;
+  currency?: 'USD' | 'KES';
   currentLocation?: string;
 };
 

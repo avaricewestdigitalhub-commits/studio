@@ -1,7 +1,7 @@
 'use client';
-import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
-import type { Ride as RideType } from '@/lib/types';
+import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
+import { collection, query, where, doc } from 'firebase/firestore';
+import type { Ride as RideType, UserProfile } from '@/lib/types';
 import {
   Table,
   TableBody,
@@ -17,18 +17,27 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { formatCurrency } from '@/lib/currency';
 
 export default function RidesPage() {
   const { user } = useUser();
   const firestore = useFirestore();
+
+  const userProfileRef = useMemoFirebase(
+    () => (user ? doc(firestore, 'users', user.uid, 'userProfile', user.uid) : null),
+    [user, firestore]
+  );
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
 
   const ridesQuery = useMemoFirebase(
     () => (user ? query(collection(firestore, 'rides'), where('riderId', '==', user.uid)) : null),
     [user, firestore]
   );
 
-  const { data: rideHistory, isLoading } = useCollection<RideType>(ridesQuery);
+  const { data: rideHistory, isLoading: areRidesLoading } = useCollection<RideType>(ridesQuery);
   
+  const isLoading = isProfileLoading || areRidesLoading;
+
   return (
     <div className="space-y-6">
       <header>
@@ -80,7 +89,7 @@ export default function RidesPage() {
                    <TableCell>
                      <div className="font-mono text-sm">{ride.driverId}</div>
                   </TableCell>
-                  <TableCell className="text-right font-medium">${ride.fare.toFixed(2)}</TableCell>
+                  <TableCell className="text-right font-medium">{formatCurrency(ride.fare, userProfile?.currency)}</TableCell>
                   <TableCell className="text-center">
                     <Badge
                       variant="outline"

@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { useUser, useFirestore, useDoc, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { toast } from '@/hooks/use-toast';
-import { CreditCard, PlusCircle, Loader2 } from 'lucide-react';
+import { CreditCard, PlusCircle, Loader2, Settings } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Dialog,
@@ -20,6 +20,7 @@ import {
   DialogTrigger,
   DialogClose,
 } from "@/components/ui/dialog"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
@@ -37,6 +38,7 @@ export default function ProfilePage() {
   const [email, setEmail] = useState('');
   const [profilePictureUrl, setProfilePictureUrl] = useState('');
   const [isUrlDialogOpen, setIsUrlDialogOpen] = useState(false);
+  const [currency, setCurrency] = useState<'USD' | 'KES' | undefined>(undefined);
 
 
   useEffect(() => {
@@ -44,6 +46,7 @@ export default function ProfilePage() {
       setName(`${userProfile.firstName} ${userProfile.lastName}`);
       setEmail(userProfile.email);
       setProfilePictureUrl(userProfile.profilePictureUrl || '');
+      setCurrency(userProfile.currency || 'USD');
     }
   }, [userProfile]);
 
@@ -64,6 +67,14 @@ export default function ProfilePage() {
         setIsUrlDialogOpen(false);
     }
   }
+
+  const handleCurrencyChange = (newCurrency: 'USD' | 'KES') => {
+    setCurrency(newCurrency);
+    if (userProfileRef) {
+      updateDocumentNonBlocking(userProfileRef, { currency: newCurrency });
+      toast({ title: 'Currency Updated', description: `Your currency has been set to ${newCurrency}.` });
+    }
+  };
 
   const isLoading = isUserLoading || isProfileLoading;
 
@@ -187,6 +198,26 @@ export default function ProfilePage() {
                 {isSaving ? <Loader2 className="animate-spin mr-2" /> : null}
                 Save Changes
               </Button>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><Settings /> Preferences</CardTitle>
+              <CardDescription>Customize your app experience.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="space-y-2">
+                    <Label htmlFor="currency">Currency</Label>
+                    <Select value={currency} onValueChange={handleCurrencyChange}>
+                        <SelectTrigger id="currency" className="w-[180px]">
+                            <SelectValue placeholder="Select currency" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="USD">USD ($)</SelectItem>
+                            <SelectItem value="KES">KES (KSh)</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
             </CardContent>
           </Card>
           <Card>

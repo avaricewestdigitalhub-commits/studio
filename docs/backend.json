@@ -62,6 +62,11 @@
           "description": "The user's selected UI theme.",
           "enum": ["light", "dark", "blue", "gold"]
         },
+        "currency": {
+          "type": "string",
+          "description": "The user's preferred currency.",
+          "enum": ["USD", "KES"]
+        },
         "currentLocation": {
           "type": "string",
           "description": "The user's live location, updated periodically if they are a driver, agent, or vendor. Format: 'latitude, longitude'."

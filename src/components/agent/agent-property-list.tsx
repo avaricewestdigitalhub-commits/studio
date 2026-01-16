@@ -1,13 +1,14 @@
 'use client';
 
 import Image from 'next/image';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
-import type { Property } from '@/lib/types';
+import { useCollection, useFirestore, useMemoFirebase, useDoc, useUser } from '@/firebase';
+import { collection, query, where, doc } from 'firebase/firestore';
+import type { Property, UserProfile } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '../ui/badge';
+import { formatCurrency } from '@/lib/currency';
 
 interface AgentPropertyListProps {
     agentId: string;
@@ -15,13 +16,21 @@ interface AgentPropertyListProps {
 
 export function AgentPropertyList({ agentId }: AgentPropertyListProps) {
   const firestore = useFirestore();
+  const { user } = useUser();
+  
+  const userProfileRef = useMemoFirebase(
+    () => (user ? doc(firestore, 'users', user.uid, 'userProfile', user.uid) : null),
+    [user, firestore]
+  );
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
 
   const propertiesQuery = useMemoFirebase(
     () => (firestore ? query(collection(firestore, 'properties'), where('agentId', '==', agentId)) : null),
     [firestore, agentId]
   );
 
-  const { data: properties, isLoading } = useCollection<Property>(propertiesQuery);
+  const { data: properties, isLoading: arePropertiesLoading } = useCollection<Property>(propertiesQuery);
+  const isLoading = isProfileLoading || arePropertiesLoading;
 
   return (
     <Card>
@@ -63,7 +72,7 @@ export function AgentPropertyList({ agentId }: AgentPropertyListProps) {
                             </TableCell>
                             <TableCell className="font-medium">{property.title}</TableCell>
                             <TableCell><Badge variant="outline">{property.status}</Badge></TableCell>
-                            <TableCell className="text-right font-medium">${property.price.toLocaleString()}</TableCell>
+                            <TableCell className="text-right font-medium">{formatCurrency(property.price, userProfile?.currency)}</TableCell>
                         </TableRow>
                     ))}
                     {!isLoading && (!properties || properties.length === 0) && (

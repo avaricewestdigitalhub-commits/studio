@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { useFirestore, updateDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
-import type { Vendor } from '@/lib/types';
+import type { Vendor, UserProfile } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -19,14 +19,16 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
+import { formatCurrency } from '@/lib/currency';
 
 interface VendorEarningsProps {
     vendor: Vendor | null;
+    userProfile: UserProfile | null;
     isLoading: boolean;
 }
 
-export function VendorEarnings({ vendor, isLoading }: VendorEarningsProps) {
+export function VendorEarnings({ vendor, userProfile, isLoading }: VendorEarningsProps) {
   const firestore = useFirestore();
   
   const vendorRef = useMemo(() => {
@@ -71,9 +73,8 @@ export function VendorEarnings({ vendor, isLoading }: VendorEarningsProps) {
             <CardDescription>Your current available balance.</CardDescription>
         </CardHeader>
         <CardContent>
-            <div className="flex items-center text-4xl font-bold text-primary">
-                <DollarSign className="h-8 w-8 mr-2" />
-                <span>{earnings.toFixed(2)}</span>
+            <div className="text-4xl font-bold text-primary">
+                {formatCurrency(earnings, userProfile?.currency)}
             </div>
             <p className="text-sm text-muted-foreground mt-2">
                 This is the total amount you can withdraw.
@@ -91,7 +92,7 @@ export function VendorEarnings({ vendor, isLoading }: VendorEarningsProps) {
                     <AlertDialogHeader>
                     <AlertDialogTitle>Confirm Withdrawal</AlertDialogTitle>
                     <AlertDialogDescription>
-                        This will transfer your entire balance of ${earnings.toFixed(2)} to your registered M-Pesa account. This action cannot be undone.
+                        This will transfer your entire balance of ${formatCurrency(earnings, userProfile?.currency)} to your registered M-Pesa account. This action cannot be undone.
                     </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

@@ -146,15 +146,9 @@ service cloud.firestore {
       allow create: if isOwner(userId) && request.resource.data.id == userId && profileId == userId
                       && request.resource.data.isVerified == false && request.resource.data.earnings == 0 && request.resource.data.isSponsored == false && request.resource.data.isAdmin == false && request.resource.data.isDeactivated == false;
       allow update: if
-        // Profile self-update, protecting sensitive fields
+        // Profile self-update of non-critical fields. User cannot change their roles, verification, or balances here.
         (isOwner(userId) &&
-          request.resource.data.id == resource.data.id &&
-          request.resource.data.userType == resource.data.userType &&
-          request.resource.data.isVerified == resource.data.isVerified &&
-          request.resource.data.isSponsored == resource.data.isSponsored &&
-          request.resource.data.earnings == resource.data.earnings &&
-          request.resource.data.isAdmin == resource.data.isAdmin && // Prevent self-promotion to admin
-          request.resource.data.isDeactivated == resource.data.isDeactivated
+          !request.resource.data.keys().hasAny(['id', 'userType', 'isVerified', 'isSponsored', 'isAdmin', 'isDeactivated', 'earnings'])
         ) ||
         // Admin updating verification, sponsorship, or deactivation status
         (isAdmin(request.auth.uid) &&

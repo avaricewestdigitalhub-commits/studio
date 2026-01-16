@@ -1,25 +1,32 @@
 'use client';
 
-import { useCollection, useFirestore, useUser, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
+import { useCollection, useFirestore, useUser, useMemoFirebase, updateDocumentNonBlocking, useDoc } from '@/firebase';
 import { collection, query, where, doc } from 'firebase/firestore';
-import type { Ride } from '@/lib/types';
+import type { Ride, UserProfile } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MapPin, DollarSign, Clock } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { formatDistanceToNow } from 'date-fns';
+import { formatCurrency } from '@/lib/currency';
 
 export default function AvailableRidesPage() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
+  
+  const userProfileRef = useMemoFirebase(
+    () => (user ? doc(firestore, 'users', user.uid, 'userProfile', user.uid) : null),
+    [user, firestore]
+  );
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
 
   const availableRidesQuery = useMemoFirebase(
     () => (firestore ? query(collection(firestore, 'rides'), where('status', '==', 'requested')) : null),
     [firestore]
   );
 
-  const { data: availableRides, isLoading } = useCollection<Ride>(availableRidesQuery);
+  const { data: availableRides, isLoading: areRidesLoading } = useCollection<Ride>(availableRidesQuery);
 
   const handleAcceptRide = (rideId: string) => {
     if (!user || !firestore) {
@@ -44,7 +51,7 @@ export default function AvailableRidesPage() {
     });
   };
 
-  const isLoadingPage = isUserLoading || isLoading;
+  const isLoadingPage = isUserLoading || areRidesLoading || isProfileLoading;
 
   return (
     <div className="space-y-6">
@@ -92,9 +99,8 @@ export default function AvailableRidesPage() {
                 </div>
               </CardContent>
               <CardFooter className="flex justify-between items-center">
-                <div className="flex items-center gap-1 font-bold text-lg text-primary">
-                    <DollarSign className="h-5 w-5" />
-                    <span>{ride.fare.toFixed(2)}</span>
+                <div className="font-bold text-lg text-primary">
+                    {formatCurrency(ride.fare, userProfile?.currency)}
                 </div>
                 <Button onClick={() => handleAcceptRide(ride.id)}>Accept Ride</Button>
               </CardFooter>
@@ -114,5 +120,3 @@ export default function AvailableRidesPage() {
     </div>
   );
 }
-
-    

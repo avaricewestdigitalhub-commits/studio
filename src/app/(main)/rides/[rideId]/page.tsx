@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { formatCurrency } from '@/lib/currency';
 
 function RideDetailSkeleton() {
   return (
@@ -61,6 +62,12 @@ export default function RideDetailPage() {
     [rideId, firestore]
   );
   const { data: ride, isLoading: isRideLoading } = useDoc<Ride>(rideRef);
+  
+  const currentUserProfileRef = useMemoFirebase(
+    () => (user ? doc(firestore, 'users', user.uid, 'userProfile', user.uid) : null),
+    [user, firestore]
+  );
+  const { data: currentUserProfile, isLoading: isCurrentUserProfileLoading } = useDoc<UserProfile>(currentUserProfileRef);
 
   const otherUserId = user?.uid === ride?.riderId ? ride?.driverId : ride?.riderId;
 
@@ -74,7 +81,7 @@ export default function RideDetailPage() {
     () => (otherUserId ? doc(firestore, 'users', otherUserId, 'userProfile', otherUserId) : null),
     [otherUserId, firestore]
   );
-  const { data: otherUserProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
+  const { data: otherUserProfile, isLoading: isOtherUserProfileLoading } = useDoc<UserProfile>(otherUserProfileRef);
 
   const handleCompleteRide = () => {
      if (!rideRef || !ride || !driverProfileRef || !driverProfile) return;
@@ -97,11 +104,13 @@ export default function RideDetailPage() {
 
      toast({
         title: 'Ride Completed!',
-        description: `Driver has been paid $${earnings.toFixed(2)}.`,
+        description: `Driver has been paid ${formatCurrency(earnings, currentUserProfile?.currency)}.`,
      });
   };
 
-  if (isRideLoading || isProfileLoading) {
+  const isLoading = isRideLoading || isCurrentUserProfileLoading || isOtherUserProfileLoading;
+
+  if (isLoading) {
     return <RideDetailSkeleton />;
   }
 
@@ -148,9 +157,8 @@ export default function RideDetailPage() {
                             <Clock className="h-4 w-4" />
                             <span>Requested {format(new Date(ride.requestTime), 'PPp')}</span>
                         </div>
-                         <div className="flex items-center gap-2 font-bold text-primary">
-                            <DollarSign className="h-4 w-4" />
-                            <span>${ride.fare.toFixed(2)}</span>
+                         <div className="font-bold text-primary">
+                            {formatCurrency(ride.fare, currentUserProfile?.currency)}
                         </div>
                     </CardContent>
                     {canCompleteRide && (
@@ -187,5 +195,3 @@ export default function RideDetailPage() {
     </div>
   );
 }
-
-    

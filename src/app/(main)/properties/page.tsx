@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useState } from 'react';
-import { useCollection, useFirestore, useMemoFirebase, useUser, updateDocumentNonBlocking } from '@/firebase';
+import { useCollection, useFirestore, useMemoFirebase, useUser, updateDocumentNonBlocking, useDoc } from '@/firebase';
 import { collection, query, orderBy, getDoc, doc } from 'firebase/firestore';
 import type { Property, UserProfile } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
@@ -11,18 +11,25 @@ import { DollarSign, MapPin, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/hooks/use-toast';
+import { formatCurrency } from '@/lib/currency';
 
 export default function PropertiesPage() {
   const firestore = useFirestore();
   const { user } = useUser();
   const [loadingPropertyId, setLoadingPropertyId] = useState<string | null>(null);
 
+  const userProfileRef = useMemoFirebase(
+    () => (user ? doc(firestore, 'users', user.uid, 'userProfile', user.uid) : null),
+    [user, firestore]
+  );
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
+
   const propertiesQuery = useMemoFirebase(
     () => (firestore ? query(collection(firestore, 'properties'), orderBy('title')) : null),
     [firestore]
   );
 
-  const { data: properties, isLoading } = useCollection<Property>(propertiesQuery);
+  const { data: properties, isLoading: arePropertiesLoading } = useCollection<Property>(propertiesQuery);
 
   const handlePurchase = async (property: Property) => {
     if (!user || !firestore) {
@@ -67,7 +74,7 @@ export default function PropertiesPage() {
       // 4. Show success toast
       toast({
         title: 'Purchase Successful!',
-        description: `The agent has been notified and paid $${commission.toFixed(2)}.`,
+        description: `The agent has been notified and paid ${formatCurrency(commission, userProfile?.currency)}.`,
       });
     } catch (error) {
        console.error("Purchase failed:", error);
@@ -80,6 +87,8 @@ export default function PropertiesPage() {
         setLoadingPropertyId(null);
     }
   }
+
+  const isLoading = isProfileLoading || arePropertiesLoading;
 
   return (
     <div className="space-y-6">
@@ -131,9 +140,8 @@ export default function PropertiesPage() {
                 <p className="text-sm text-muted-foreground pt-2">{property.description}</p>
               </CardContent>
               <CardFooter className="flex justify-between items-center">
-                <div className="flex items-center gap-1 font-bold text-lg text-primary">
-                  <DollarSign className="h-5 w-5" />
-                  <span>{property.price.toLocaleString('en-US', { maximumFractionDigits: 0 })}</span>
+                <div className="font-bold text-lg text-primary">
+                  {formatCurrency(property.price, userProfile?.currency)}
                    {property.status === 'For Rent' && <span className="text-sm font-normal text-muted-foreground">/month</span>}
                 </div>
                 <Button onClick={() => handlePurchase(property)} disabled={loadingPropertyId === property.id}>
