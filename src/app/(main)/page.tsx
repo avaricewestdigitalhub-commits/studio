@@ -3,7 +3,7 @@
 import { RideBooking } from '@/components/dashboard/ride-booking';
 import { MapPlaceholder } from '@/components/dashboard/map-placeholder';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { List, TrendingUp, Store, Briefcase, UserPlus, MessageSquare } from 'lucide-react';
+import { List, TrendingUp, Store, Briefcase, UserPlus, MessageSquare, Building2, Star, User } from 'lucide-react';
 import Link from 'next/link';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
@@ -73,7 +73,7 @@ export default function DashboardPage() {
                         <CardTitle>Quick Actions</CardTitle>
                         <CardDescription>Navigate to key areas of the app.</CardDescription>
                     </CardHeader>
-                    <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+                    <CardContent className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
                          <Link href="/rides" passHref>
                             <Card className="hover:bg-muted/50 transition-colors h-full flex flex-col justify-center items-center p-6 text-center">
                                 <List className="h-12 w-12 text-primary mb-4" />
@@ -95,7 +95,14 @@ export default function DashboardPage() {
                                 <p className="text-sm text-muted-foreground">Browse products from vendors.</p>
                             </Card>
                         </Link>
-                        <Link href="/vendor" passHref>
+                         <Link href="/properties" passHref>
+                             <Card className="hover:bg-muted/50 transition-colors h-full flex flex-col justify-center items-center p-6 text-center">
+                                <Building2 className="h-12 w-12 text-primary mb-4" />
+                                <h3 className="text-lg font-semibold">Properties</h3>
+                                <p className="text-sm text-muted-foreground">Browse available properties.</p>
+                            </Card>
+                        </Link>
+                         <Link href="/vendor" passHref>
                              <Card className="hover:bg-muted/50 transition-colors h-full flex flex-col justify-center items-center p-6 text-center">
                                 <Briefcase className="h-12 w-12 text-primary mb-4" />
                                 <h3 className="text-lg font-semibold">Vendor Portal</h3>
@@ -107,6 +114,20 @@ export default function DashboardPage() {
                                 <UserPlus className="h-12 w-12 text-primary mb-4" />
                                 <h3 className="text-lg font-semibold">Agent Portal</h3>
                                 <p className="text-sm text-muted-foreground">Manage your property listings.</p>
+                            </Card>
+                        </Link>
+                        <Link href="/sponsored" passHref>
+                            <Card className="hover:bg-muted/50 transition-colors h-full flex flex-col justify-center items-center p-6 text-center">
+                                <Star className="h-12 w-12 text-primary mb-4" />
+                                <h3 className="text-lg font-semibold">Sponsored Portals</h3>
+                                <p className="text-sm text-muted-foreground">View featured members.</p>
+                            </Card>
+                        </Link>
+                         <Link href="/profile" passHref>
+                            <Card className="hover:bg-muted/50 transition-colors h-full flex flex-col justify-center items-center p-6 text-center">
+                                <User className="h-12 w-12 text-primary mb-4" />
+                                <h3 className="text-lg font-semibold">My Profile</h3>
+                                <p className="text-sm text-muted-foreground">View and edit your profile.</p>
                             </Card>
                         </Link>
                         <Link href="/contact-admin" passHref>
