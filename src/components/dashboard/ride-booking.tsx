@@ -80,7 +80,6 @@ export function RideBooking() {
           });
         },
         (error) => {
-          console.error("Geolocation error:", error);
           toast({
             variant: "destructive",
             title: "Location Error",
