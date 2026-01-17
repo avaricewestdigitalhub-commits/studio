@@ -23,6 +23,15 @@ export default function DashboardPage() {
 
     const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
 
+    // This effect runs once on the client to decide if the theme dialog should be shown.
+    // It's much faster because it only checks localStorage.
+    useEffect(() => {
+        const savedTheme = localStorage.getItem('theme');
+        if (!savedTheme) {
+            setShowThemeDialog(true);
+        }
+    }, []); // Empty dependency array means it runs only on mount.
+
     const applyTheme = (theme: string) => {
         document.documentElement.classList.remove('dark', 'blue', 'gold');
         if (theme !== 'light') {
@@ -30,17 +39,14 @@ export default function DashboardPage() {
         }
         localStorage.setItem('theme', theme);
     };
-
+    
+    // This effect handles syncing the theme from Firestore to local storage
+    // after the user profile has loaded. It's a fallback and sync mechanism.
     useEffect(() => {
-        if (userProfile) { // if profile is loaded
-            if (!userProfile.theme) { // if theme is not set in profile
-                setShowThemeDialog(true); // show dialog
-            } else { // theme IS set in profile
-                // Ensure local storage and document class match profile theme
-                const localTheme = localStorage.getItem('theme');
-                if (localTheme !== userProfile.theme) {
-                    applyTheme(userProfile.theme);
-                }
+        if (userProfile?.theme) {
+            const localTheme = localStorage.getItem('theme');
+            if (localTheme !== userProfile.theme) {
+                applyTheme(userProfile.theme);
             }
         }
     }, [userProfile]);
