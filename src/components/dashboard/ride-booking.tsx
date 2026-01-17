@@ -17,6 +17,14 @@ import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { toast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const formSchema = z.object({
   pickup: z.string().min(1, 'Pickup location is required.'),
@@ -56,6 +64,7 @@ export function RideBooking() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CalculateRideDetailsOutput | null>(null);
+  const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
   const { user } = useUser();
   const firestore = useFirestore();
 
@@ -71,15 +80,13 @@ export function RideBooking() {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
-          // For simplicity, we'll just set the input to "Current Location"
-          // A real app would use a geocoding service to get an address.
           form.setValue('pickup', 'Current Location');
           toast({
             title: "Location Found",
             description: "Your current location has been set as the pickup point.",
           });
         },
-        (error) => {
+        () => {
           toast({
             variant: "destructive",
             title: "Location Error",
@@ -267,9 +274,43 @@ export function RideBooking() {
                 </CardContent>
             </Card>
 
-            <Button className="w-full" onClick={() => handleBookRide(result.fare)}>
-                Book Ride for ${result.fare.toFixed(2)}
+            <Button className="w-full" onClick={() => setIsPaymentDialogOpen(true)}>
+                Proceed to Payment
             </Button>
+            <Dialog open={isPaymentDialogOpen} onOpenChange={setIsPaymentDialogOpen}>
+              <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Complete Your Payment</DialogTitle>
+                  <DialogDescription>
+                    You need to pay <span className="font-bold text-primary">${result.fare.toFixed(2)}</span>. Please use the portal below.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="py-4">
+                    <div className="aspect-video w-full rounded-md overflow-hidden border">
+                        <iframe 
+                            width="100%" 
+                            height="100%" 
+                            src="https://store.pesapal.com/embed-code?pageUrl=https://store.pesapal.com/hybridnydash" 
+                            frameBorder="0" 
+                            allowFullScreen
+                            title="Pesapal Payment Portal">
+                        </iframe>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-2 text-center">Note: This is a demonstration. The amount is not dynamically passed to the payment portal.</p>
+                </div>
+                <DialogFooter className="sm:justify-between flex-col-reverse sm:flex-row gap-2">
+                  <Button type="button" variant="secondary" onClick={() => setIsPaymentDialogOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button type="button" onClick={() => {
+                      handleBookRide(result.fare);
+                      setIsPaymentDialogOpen(false);
+                  }}>
+                    I have paid, book my ride
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
         </div>
         </div>
       )}
